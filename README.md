@@ -268,3 +268,26 @@ From `SURVEY-CLH_Color-7.17.26.docx`. US dog owners, n=800, any device.
 - **Colors:** blocks C1 Gray, C2 Cream, C3 Navy, C4 Pink, C5 Burgundy, C6 Black in random order (`hCOLORORDER`, `hPOS_C1..6`); data columns always use the questionnaire codes. Images in `static/clh/` come from the questionnaire.
 - **Autocodes:** S5b, D1b, P0, DD3b (multi-dog: all groups), L1b, L5b, L6b (Non-fans include codes 6 and 7).
 - **Flags:** speeder (<180 s), all six C grids straight-lined, bought Chuckit! but not aware, gibberish open ends.
+
+---
+
+# The Human Trust Index (`/hti`)
+*The Human Trust Index: Consumer and Corporate Confidence in an AI-Driven World.* US, online, any device.
+Consumers 18+ n=2,000 (~15 min) and business decision-makers (BDMs) n=500 (~20 min). Runs on the main SurveyQ
+service with `ONLY_SURVEY=hti`, so `/` opens the survey and `/admin` its dashboard.
+
+- **Segments (`hSEGMENT`):** BDM = S4 employed full-time or self-employed, S6 50+ employees, S7 manager or above,
+  S8 involved in technology/AI decisions. BDMs answer the consumer core (A–E), then Section F, then G and demographics.
+- **Quotas:** `consumer` 2,000 and `bdm` 500 (override with `HTI_CAP_CONSUMER`, `HTI_CAP_BDM`), checked after the
+  screener and again at submission; total `HTI_QUOTA` 2,500. Age, gender, region, income (consumers) and company size,
+  industry (BDMs) are monitor cells on the dashboard; give any of them a cap with `HTI_CAP_<CELL>` (e.g. `HTI_CAP_CON_AGE1=700`).
+- **Terminates:** S1 under 18, S3 outside the US, S5 market research/advertising or journalism/media.
+  C1 attention row not "Strongly disagree" → `quality`. S5 = works in AI is kept and flagged.
+- **MaxDiff G1:** 12 items, 9 screens of 4, each item 3 times, no pair twice. Items relabelled per respondent (`hMD_PERM`),
+  screens and positions shuffled. Data: `g1_<n>_items`, `g1_<n>_best`, `g1_<n>_worst`; counts `g1_score_<item>` (−3..+3).
+- **Index scores (completes, 0–100):** `hti_ai_trust` (C1 1–4, 6R, 7R, mean of C2), `hti_corp_trust` (mean of D1, D2 1–5, 6R, 7R),
+  `hti_control` (E2), `hti_outlook` (G2 row 6, G3 reversed), `hti_index` = 35/35/15/15 weighted. `cci_index` for BDMs whose
+  organization uses AI (F3, F8 with 4R, 5R). `f11_pct` = F11 × 10 and `hti_corp_truster` (corp ≥ 62.5) give the Trust Gap.
+  "Don't know" (99) is left out of every average.
+- **Flags:** speeder (< 360 s consumers, < 480 s BDMs), straight-lining C1/D2/E1, gibberish B6/D6/G5, B6 = G5, works in AI.
+- **Settings:** `HTI_QUOTA`, `HTI_REDIRECT_COMPLETE|TERMINATE|OVERQUOTA|QUALITY` ({rid}), `HTI_REQUIRE_RID=1`, `HTI_SHOW_REASON=0`.

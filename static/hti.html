@@ -1,0 +1,726 @@
+<title>The Human Trust Index</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script id="server-config">window.SURVEY_SERVER = null;</script>
+<style>
+/* Layout: one question per screen in a reading column; grids stack row by row for phones. */
+:root {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --ink: #16191d;
+  --muted: #5b6370;
+  --line: #d9dde3;
+  --accent: #23466b;        /* deep blue */
+  --accent-soft: #e1e9f2;
+  --focus: #d08c1c;
+  --bad: #b23a32;
+  --font-display: "IBM Plex Serif", Georgia, serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151a; --surface: #1b1f26; --ink: #e8ebef; --muted: #9aa3ae; --line: #2f3540;
+    --accent: #8fb6e0; --accent-soft: #1c2735; --focus: #e8b25a; --bad: #ec7d74; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+.wrap { max-width: 720px; margin: 0 auto; }
+header.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 18px 14px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; }
+.brandname { font-family: var(--font-display); font-weight: 600; font-size: 19px; display: block; }
+.banner { font-size: 15px; padding: 10px 14px; border-radius: var(--radius); background: var(--accent-soft); margin-bottom: 20px; }
+.progress { display: grid; gap: 6px; margin-bottom: 26px; }
+.progress .meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+.bar { height: 4px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); transition: width .3s ease; }
+.qhead { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 8px; }
+.qcode { font-family: var(--font-mono); font-weight: 500; font-size: 13px; color: var(--accent); background: var(--accent-soft); padding: 1px 8px; border-radius: 6px; }
+.qtype { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+h1, h2 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4.6vw, 33px); line-height: 1.2; margin: 0 0 14px; }
+h2.qtext { font-size: clamp(20px, 3.5vw, 24px); line-height: 1.32; margin: 0 0 18px; hyphens: auto; }
+.lead { color: var(--muted); max-width: 62ch; margin: 0 0 18px; }
+.hint { color: var(--muted); font-size: 15px; margin: -8px 0 16px; }
+.info { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 14px 16px; max-width: 62ch; }
+.options { display: grid; gap: 8px; }
+.opt { position: relative; display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; padding: 11px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+.opt:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.opt input[type=radio], .opt input[type=checkbox], .chip input { position: absolute; opacity: 0; pointer-events: none; }
+.opt .key { width: 22px; height: 22px; border: 1.5px solid var(--line); border-radius: 5px; margin-top: 2px; }
+.opt.single .key { border-radius: 50%; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.sel .key { background: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 3px var(--surface); }
+.opt.dis { opacity: .45; }
+.opt:focus-within, .chip:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.other-in { margin-top: 8px; grid-column: 2; }
+input[type=text], input[type=number], textarea, select { width: 100%; font: 400 17px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+input[type=number] { max-width: 160px; }
+textarea { min-height: 130px; resize: vertical; }
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--accent); }
+.dk { display: flex; gap: 8px; align-items: center; font-size: 15px; color: var(--muted); cursor: pointer; margin-top: 10px; }
+.counter { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); margin-top: 6px; text-align: right; }
+.grid { display: grid; gap: 14px; }
+.grow { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.grow.done { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.grow .rl { font-weight: 600; margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { position: relative; font-size: 14.5px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; background: var(--bg); line-height: 1.3; }
+.chip.sel { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.chip.dkc { border-style: dashed; color: var(--muted); }
+.chip.dkc.sel { color: var(--surface); }
+.scale { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; }
+.scale .chip { text-align: center; padding: 10px 0; font-family: var(--font-mono); }
+.scale-ends { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+.md { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
+.md th { font: 500 12px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 0 6px; }
+.md td { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 8px; }
+.md td:first-child { border-left: 1px solid var(--line); border-radius: var(--radius) 0 0 var(--radius); text-align: center; width: 80px; }
+.md td:last-child { border-right: 1px solid var(--line); border-radius: 0 var(--radius) var(--radius) 0; text-align: center; width: 80px; }
+.md input { width: 22px; height: 22px; accent-color: var(--accent); cursor: pointer; }
+.md tr.most td { background: var(--accent-soft); }
+.err { color: var(--bad); font-size: 15px; margin-top: 12px; min-height: 1.4em; }
+.actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+.btn { font: 600 16px var(--font-body); padding: 10px 22px; border-radius: 999px; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--surface); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--line); overflow: hidden; margin: 6px 0 22px; }
+.facts div { padding: 12px 16px; background: var(--surface); }
+.facts dt { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 2px 0 0; font-weight: 600; }
+.small { font-size: 14.5px; color: var(--muted); max-width: 62ch; }
+.endmark { width: 44px; height: 4px; background: var(--focus); border-radius: 2px; margin-bottom: 18px; }
+.reason { margin-top: 22px; padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--bad); border-radius: var(--radius); background: var(--surface); display: grid; gap: 6px; max-width: 62ch; }
+.reason .rk { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.reason p { margin: 0; }
+.reason .rl { color: var(--muted); }
+@media (max-width: 480px) { .scale { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div><span class="eyebrow">Online survey</span><span class="brandname">The Human Trust Index</span></div>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+  <main id="survey"></main>
+</div>
+
+<script>
+(() => {
+"use strict";
+/* =====================================================================
+   The Human Trust Index: Consumer and Corporate Confidence in an AI-Driven World
+   US market. Consumers 18+ (n=2,000) and business decision-makers (n=500).
+   Codes follow the questionnaire: options 1..n, "Don't know" = 99, grid columns 1..5.
+   BDMs (S6 = 3–6, S7 = 1–4, S8 = 1–3) answer the consumer core and then Section F.
+   Index scores (0–100) are computed on completes and stored with the record.
+   ===================================================================== */
+const server = window.SURVEY_SERVER;
+const SHOW_REASON = !server || server.showReason !== false;
+const DK = 99;
+
+const L = s => s.split("|").map((l, i) => ({ c: i + 1, l }));
+const R = s => s.split("|").map((l, i) => ({ c: i + 1, l }));
+const sel = (a, id) => { const v = a[id]; return Array.isArray(v) ? v : v == null ? [] : [v]; };
+const shuf = x => { const y = x.slice(); for (let i = y.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [y[i], y[j]] = [y[j], y[i]]; } return y; };
+
+/* ---------------- scales ---------------- */
+const TRUST5 = [{ c: 1, l: "1 Do not trust at all" }, { c: 2, l: "2" }, { c: 3, l: "3" }, { c: 4, l: "4" }, { c: 5, l: "5 Trust completely" }];
+const AGREE5 = [{ c: 1, l: "1 Strongly disagree" }, { c: 2, l: "2" }, { c: 3, l: "3 Neither" }, { c: 4, l: "4" }, { c: 5, l: "5 Strongly agree" }];
+const COMFORT5 = [{ c: 1, l: "1 Very uncomfortable" }, { c: 2, l: "2" }, { c: 3, l: "3" }, { c: 4, l: "4" }, { c: 5, l: "5 Very comfortable" }];
+const LIKELY5 = [{ c: 1, l: "1 Much less likely" }, { c: 2, l: "2" }, { c: 3, l: "3 No difference" }, { c: 4, l: "4" }, { c: 5, l: "5 Much more likely" }];
+const IMPORT5 = [{ c: 1, l: "1 Not at all important" }, { c: 2, l: "2" }, { c: 3, l: "3" }, { c: 4, l: "4" }, { c: 5, l: "5 Essential" }];
+const CONTROL5 = [{ c: 1, l: "1 No control at all" }, { c: 2, l: "2" }, { c: 3, l: "3" }, { c: 4, l: "4" }, { c: 5, l: "5 Complete control" }];
+const CONF5 = [{ c: 1, l: "1 Not at all confident" }, { c: 2, l: "2" }, { c: 3, l: "3" }, { c: 4, l: "4" }, { c: 5, l: "5 Very confident" }];
+const BETTER5 = [{ c: 1, l: "1 Much worse" }, { c: 2, l: "2" }, { c: 3, l: "3 No change" }, { c: 4, l: "4" }, { c: 5, l: "5 Much better" }];
+const DKCOL = { c: DK, l: "Don't know", dk: true };
+
+/* ---------------- reference lists ---------------- */
+const STATES = [["Alabama","S"],["Alaska","W"],["Arizona","W"],["Arkansas","S"],["California","W"],["Colorado","W"],["Connecticut","NE"],["Delaware","S"],
+  ["District of Columbia","S"],["Florida","S"],["Georgia","S"],["Hawaii","W"],["Idaho","W"],["Illinois","MW"],["Indiana","MW"],["Iowa","MW"],["Kansas","MW"],
+  ["Kentucky","S"],["Louisiana","S"],["Maine","NE"],["Maryland","S"],["Massachusetts","NE"],["Michigan","MW"],["Minnesota","MW"],["Mississippi","S"],
+  ["Missouri","MW"],["Montana","W"],["Nebraska","MW"],["Nevada","W"],["New Hampshire","NE"],["New Jersey","NE"],["New Mexico","W"],["New York","NE"],
+  ["North Carolina","S"],["North Dakota","MW"],["Ohio","MW"],["Oklahoma","S"],["Oregon","W"],["Pennsylvania","NE"],["Rhode Island","NE"],["South Carolina","S"],
+  ["South Dakota","MW"],["Tennessee","S"],["Texas","S"],["Utah","W"],["Vermont","NE"],["Virginia","S"],["Washington","W"],["West Virginia","S"],
+  ["Wisconsin","MW"],["Wyoming","W"]];
+const STATE_OPTS = [...STATES.map((s, i) => ({ c: i + 1, l: s[0] })), { c: 52, l: "I don't live in the United States" }];
+const REGION = { W: [1, "West"], S: [2, "South"], MW: [3, "Midwest"], NE: [4, "Northeast"] };
+const regionOf = a => a.s3 && a.s3 <= 51 ? REGION[STATES[a.s3 - 1][1]] : null;
+const AGEBANDS = [[18, 34, 1, "18-34"], [35, 54, 2, "35-54"], [55, 200, 3, "55+"]];
+const ageBand = a => { const x = AGEBANDS.find(b => a.s1 >= b[0] && a.s1 <= b[1]); return x ? [x[2], x[3]] : null; };
+const employed = a => [1, 2, 3].includes(a.s4);
+const worker = a => [1, 3].includes(a.s4);
+const isBDM = a => worker(a) && [3, 4, 5, 6].includes(a.s6) && [1, 2, 3, 4].includes(a.s7) && [1, 2, 3].includes(a.s8);
+const aiUser = a => [1, 2, 3, 4, 5].includes(a.b2);
+const adopter = a => isBDM(a) && [3, 4, 5].includes(a.f1);
+
+/* A2 / D1 share one row list and one random order per respondent. */
+const ORGS = R("Large technology companies|Banks and financial services|Healthcare providers|Retailers and online stores|National government|News media|Scientists and researchers|Your employer|Start-ups and new technology companies");
+const orgRows = a => ORGS.filter(r => r.c !== 8 || employed(a));
+const C2ROWS = R("Recommending products or content to you|Answering your customer service questions|Detecting fraud on your bank account|Approving or rejecting a loan or credit application|Helping a doctor diagnose an illness|Screening job applications, including yours|Setting the price you pay for a product or service|Driving a vehicle you are travelling in|Tutoring or teaching children|Assessing insurance claims");
+const TRAP_Q = "c1", TRAP_ROW = 9, TRAP_ANSWER = 1;
+
+/* MaxDiff: 12 items, 9 screens of 4, each item 3 times, no pair shown twice. Items are relabelled
+   per respondent (random permutation), screens and positions are shuffled. */
+const MD_ITEMS = R("Always telling you when AI is being used|Always offering a human alternative|Explaining how AI decisions are made|Letting you appeal an AI decision to a person|Never using your data to train AI without permission|Independent safety and bias certification|Compensation if AI makes a mistake that harms you|A proven record of accurate AI with few errors|Using AI to lower prices|Using AI to support staff rather than replace them|Following strict government regulation|Recommendations from people you know");
+const MD_BASE = [[6,12,10,8],[10,11,2,5],[9,3,11,6],[3,2,8,1],[1,10,4,9],[11,7,12,1],[6,2,4,7],[9,7,5,8],[3,4,12,5]];
+
+/* ---------------- questionnaire ---------------- */
+const SCR = "Screener", SA = "Section A: Trust today", SB = "Section B: AI in your life", SC = "Section C: Trust in AI",
+  SD = "Section D: Companies and AI", SE = "Section E: Safeguards", SF = "Section F: AI in your organization", SG = "Section G: What builds trust", SQ = "About you";
+
+const QUESTIONS = [
+  /* ---------- Screener ---------- */
+  { id: "s1", section: SCR, type: "num", min: 0, max: 110, text: "How old are you?", hint: "Please type your age in years.",
+    term: a => a.s1 < 18 ? "S1: under 18" : null, req: "You must be 18 or older to take part." },
+  { id: "s2", section: SCR, type: "single", text: "How do you describe your gender?",
+    opts: L("Man|Woman|Non-binary or another gender|Prefer not to say") },
+  { id: "s3", section: SCR, type: "select", text: "In which state do you live?", opts: STATE_OPTS,
+    term: a => a.s3 === 52 ? "S3: lives outside the US" : null, req: "This survey is for people living in the United States." },
+  { id: "s4", section: SCR, type: "single", text: "Which best describes your current employment status?",
+    opts: L("Employed full-time|Employed part-time|Self-employed or business owner|Unemployed, looking for work|Student|Retired|Not working, other reason") },
+  { id: "s5", section: SCR, type: "multi", text: "Do you, or does anyone in your household, work in any of these fields?", hint: "Select all that apply.",
+    opts: L("Market research or advertising|Journalism or media|Developing AI products or services|None of these"), exclusive: [4],
+    term: a => sel(a, "s5").some(c => [1, 2].includes(c)) ? "S5: sensitive industry" : null,
+    req: "People who work, or live with someone who works, in market research, advertising, journalism or media can't take part." },
+  { id: "s6", section: SCR, type: "single", show: worker, text: "Roughly how many people work for your organization?",
+    opts: L("1–9|10–49|50–249|250–999|1,000–4,999|5,000 or more") },
+  { id: "s7", section: SCR, type: "single", show: worker, text: "Which best describes your role?",
+    opts: L("Owner, founder or partner|C-suite (CEO, CFO, CTO, CIO and similar)|Vice President or Director|Manager or team lead|Individual contributor|Other") },
+  { id: "s8", section: SCR, type: "single", show: worker, text: "What role do you play in decisions about adopting technology or AI tools in your organization?",
+    opts: L("I make the final decision|I am part of the team that decides|I recommend or evaluate options|I have no involvement") },
+  { id: "s9", section: SCR, type: "select", show: isBDM, text: "Which industry does your organization mainly operate in?",
+    opts: L("Manufacturing|Retail or wholesale|Financial services or insurance|Healthcare or pharmaceuticals|Technology, software or IT services|Telecommunications or media|Professional services (legal, consulting, accounting)|Construction or real estate|Transportation or logistics|Energy or utilities|Hospitality, travel or leisure|Education|Government or public sector|Non-profit|Other industry") },
+
+  /* ---------- Section A ---------- */
+  { id: "a1", section: SA, type: "single", quotaCheck: true,
+    text: "Generally speaking, would you say most people can be trusted, or that you can't be too careful in dealing with people?",
+    opts: L("Most people can be trusted|You can't be too careful|Don't know") },
+  { id: "a2", section: SA, type: "grid", rows: orgRows, universe: ORGS, cols: TRUST5, dk: true, randomize: true, orderKey: "orgs",
+    text: "How much do you trust each of the following to do what is right?" },
+  { id: "a3", section: SA, type: "single", text: "In general, do you think new technology makes life better or worse for people like you?",
+    opts: L("Much better|Somewhat better|Neither better nor worse|Somewhat worse|Much worse") },
+
+  /* ---------- Section B ---------- */
+  { id: "def1", section: SB, type: "info", title: "What we mean by AI",
+    text: "In this survey, \"AI\" means computer systems that can do tasks that normally need human intelligence. Examples are chat assistants such as ChatGPT, Claude or Gemini, voice assistants, recommendation feeds, fraud detection, and automated customer service." },
+  { id: "b1", section: SB, type: "single", text: "How familiar are you with artificial intelligence (AI)?",
+    opts: L("Very familiar: I could explain how it works to someone else|Fairly familiar|I know a little about it|I have heard of it but know almost nothing|I have never heard of it") },
+  { id: "def2", section: SB, type: "info", show: a => a.b1 === 5, title: "A quick reminder",
+    text: "AI means computer systems that can do tasks that normally need human intelligence, such as chat assistants, voice assistants (Siri, Alexa), the recommendations you see on streaming and shopping sites, fraud alerts from your bank, and automated customer-service chats. Please answer the rest of the survey as best you can." },
+  { id: "b2", section: SB, type: "single", text: "How often do you knowingly use AI tools, such as chat assistants or image generators?",
+    opts: L("Several times a day|About once a day|A few times a week|A few times a month|Less often|Never") },
+  { id: "b3", section: SB, type: "multi", show: aiUser, text: "What have you used AI tools for in the past 3 months?", hint: "Select all that apply.",
+    opts: L("Searching for information or answering questions|Writing or editing text|Work tasks (analysis, coding, reports)|Learning or studying|Health or medical questions|Money, shopping or financial decisions|Creating images, video or music|Companionship or emotional support|Planning travel or daily tasks|Other"),
+    other: 10, randomize: true, anchor: [10] },
+  { id: "b4", section: SB, type: "single", show: a => a.b2 === 6, text: "Why have you not used AI tools?", hint: "Select the main reason.",
+    opts: L("I don't see a need for them|I don't trust the answers they give|I'm worried about my privacy or data|I don't know how to use them|I object to AI on principle|Other"), other: 6 },
+  { id: "b5", section: SB, type: "single", text: "Overall, how do you feel about the growing use of AI in everyday life?",
+    opts: L("Very excited|Somewhat excited|Equally excited and concerned|Somewhat concerned|Very concerned") },
+  { id: "b6", section: SB, type: "text", min: 3, max: 500, text: "In a few words, what is the main reason you feel that way?" },
+
+  /* ---------- Section C ---------- */
+  { id: "c1", section: SC, type: "grid", cols: AGREE5, dk: true, randomize: true, text: "How much do you agree or disagree with each statement about AI?",
+    rows: R("AI gives accurate, correct information most of the time|AI performs consistently: it gives similar answers to similar questions|AI treats people fairly, regardless of their background|AI is designed to benefit people like me|I can tell when AI has made a mistake|AI often makes things up or sounds confident when it is wrong|AI can be manipulated to cause harm|I would rely on AI for an important decision if a human checked its work|To show you are reading, please select \"1 Strongly disagree\" for this row"),
+    term: a => a.c1_9 != null && a.c1_9 !== TRAP_ANSWER ? "QUALITY: failed attention check (C1)" : null,
+    req: "The attention row asked for \"1 Strongly disagree\"." },
+  { id: "c2", section: SC, type: "grid", rows: C2ROWS, cols: COMFORT5, randomize: true,
+    text: "How comfortable would you be with AI being used in each of the following situations?" },
+  { id: "c3", section: SC, type: "grid", rows: C2ROWS.filter(r => [4, 5, 6, 10].includes(r.c)),
+    cols: L("A human alone|A human, assisted by AI|AI, checked by a human|AI alone"), text: "For each decision, who would you rather made it?" },
+  { id: "c4", section: SC, type: "single", text: "Thinking about the past 12 months, has your trust in AI…",
+    opts: L("Increased a lot|Increased a little|Stayed the same|Decreased a little|Decreased a lot") },
+  { id: "c5", section: SC, type: "text", show: a => a.c4 && a.c4 !== 3, min: 3, max: 500, dk: "Nothing in particular",
+    text: "What, if anything, has changed your trust in AI over the past year?" },
+  { id: "c6", section: SC, type: "multi", text: "Have you personally experienced any of these with an AI system?", hint: "Select all that apply.",
+    opts: L("It gave me false or made-up information|It gave me biased or unfair treatment|My personal data was used without my clear consent|I couldn't reach a human when I needed one|I was fooled by AI-generated content (image, video, voice or text)|It saved me significant time or money|It solved a problem I couldn't solve otherwise|None of these"),
+    exclusive: [8], randomize: true, anchor: [8] },
+
+  /* ---------- Section D ---------- */
+  { id: "d1", section: SD, type: "grid", rows: orgRows, universe: ORGS, cols: TRUST5, dk: true, randomize: true, orderKey: "orgs",
+    text: "How much do you trust each type of organization to use AI responsibly?" },
+  { id: "d2", section: SD, type: "grid", cols: AGREE5, randomize: true, text: "How much do you agree or disagree that most companies using AI…",
+    rows: R("…are honest about when and how they use it|…use it mainly to benefit customers, not only to cut costs|…test it carefully before releasing it|…take responsibility when it causes harm|…protect the personal data it uses|…use it to replace jobs rather than support workers|…put speed to market ahead of safety") },
+  { id: "d3", section: SD, type: "single", text: "If you found out a company you buy from had used AI in a way you didn't expect, how would it affect you?",
+    opts: L("I would stop buying from them|I would buy from them less|It would make no difference|It would depend on how they used it|I would think more highly of them") },
+  { id: "d4", section: SD, type: "grid", cols: LIKELY5, randomize: true, text: "How would each of these affect your likelihood to buy from a company?",
+    rows: R("It clearly labels content or decisions made by AI|It always offers the option to speak to a human|It has had its AI independently audited or certified|It publishes a public AI ethics policy|It explains how AI decisions about you are made|It lets you opt out of AI-driven decisions|It uses AI to lower prices|It uses AI to provide faster service") },
+  { id: "d5", section: SD, type: "single", text: "Who should be mainly responsible when an AI system causes harm to a customer?",
+    opts: L("The company that used the AI|The company that built the AI|Government regulators|The customer who chose to use it|Shared equally|Don't know") },
+  { id: "d6", section: SD, type: "text", min: 2, max: 500, dk: ["None", "Don't know"],
+    text: "Can you name a company you trust to use AI responsibly? Why?", hint: "Please name the company and give a short reason." },
+
+  /* ---------- Section E ---------- */
+  { id: "e1", section: SE, type: "grid", cols: IMPORT5, randomize: true, text: "How important is each of the following for you to trust an AI system?",
+    rows: R("Being told when I am dealing with AI rather than a person|Being able to reach a human at any point|A clear explanation of why AI reached a decision about me|Being able to challenge or appeal an AI decision|Control over whether my data is used to train AI|Independent testing for bias and accuracy|Clear rules on who is accountable if something goes wrong|Labels on AI-generated images, video and audio") },
+  { id: "e2", section: SE, type: "grid", cols: CONTROL5, text: "How much control do you feel you have over…",
+    rows: R("…what personal data companies collect about you|…whether your data is used to train AI|…whether AI is used in decisions about you") },
+  { id: "e3", section: SE, type: "grid", cols: L("Yes|Maybe|No"), text: "Would you allow a company to use your personal data to train its AI, if…",
+    rows: R("…it was fully anonymized|…you received a discount or payment|…it improved the service you receive|…it was used for medical research|…you could withdraw it at any time") },
+  { id: "e4", section: SE, type: "single", text: "Which statement comes closest to your view on how AI should be regulated?",
+    opts: L("Strict government rules, even if it slows innovation|Some government rules, with companies left to manage the details|Industry self-regulation, with little government involvement|No specific rules for AI|Don't know") },
+  { id: "e5", section: SE, type: "multi", max: 2, text: "Who do you trust most to make sure AI is safe?", hint: "Select up to 2.",
+    opts: L("National government|International bodies (for example the UN or EU)|Independent expert organizations|AI companies themselves|Universities and researchers|Consumer protection groups|No one"), exclusive: [7] },
+  { id: "e6", section: SE, type: "single", text: "How confident are you that you can tell AI-generated content (images, video, voice, text) from content made by people?",
+    opts: L("Very confident|Fairly confident|Not very confident|Not at all confident") },
+
+  /* ---------- Section F (BDMs) ---------- */
+  { id: "fintro", section: SF, type: "info", show: isBDM, title: "AI in your organization",
+    text: "The next questions are about AI in your organization. Please answer from your professional perspective." },
+  { id: "f1", section: SF, type: "single", show: isBDM, text: "Which best describes your organization's use of AI today?",
+    opts: L("Not using AI and no plans to|Exploring or planning, not yet in use|Piloting in one or two areas|In use across several functions|Core to how we operate") },
+  { id: "f2", section: SF, type: "multi", show: adopter, text: "In which functions does your organization use AI?", hint: "Select all that apply.",
+    opts: L("Customer service|Marketing and sales|Software development and IT|Finance and accounting|HR and recruitment|Operations and supply chain|Product or R&D|Legal and compliance|Risk and fraud|Other"),
+    other: 10, randomize: true, anchor: [10] },
+  { id: "f3", section: SF, type: "grid", show: adopter, cols: CONF5, text: "How confident are you that the AI your organization uses…",
+    rows: R("…produces accurate outputs|…is free from harmful bias|…keeps company and customer data secure|…complies with current and upcoming regulation|…delivers a measurable return on investment|…is understood well enough by the staff who use it") },
+  { id: "f4", section: SF, type: "multi", show: adopter, text: "Which safeguards does your organization have in place for AI?", hint: "Select all that apply.",
+    opts: L("A written AI policy or set of principles|A named executive accountable for AI|An AI governance or ethics committee|Human review of high-impact AI decisions|Regular testing for accuracy and bias|Independent or third-party audits|Disclosure to customers when AI is used|Staff training on responsible AI use|Incident reporting process for AI errors|None of these"), exclusive: [10] },
+  { id: "f5", section: SF, type: "single", show: adopter,
+    text: "In the past 12 months, has your organization experienced an AI-related incident (for example an error, data leak, biased output or customer complaint)?",
+    opts: L("Yes, a serious incident|Yes, a minor incident|No|Don't know") },
+  { id: "f6", section: SF, type: "single", show: adopter, text: "Has your organization's investment in AI over the past 12 months…",
+    opts: L("Increased significantly|Increased somewhat|Stayed the same|Decreased") },
+  { id: "f7", section: SF, type: "single", show: adopter, text: "Has AI delivered the value your organization expected so far?",
+    opts: L("Exceeded expectations|Met expectations|Partly met expectations|Fallen short|Too early to tell") },
+  { id: "f8", section: SF, type: "grid", show: adopter, cols: AGREE5, randomize: true, text: "How much do you agree or disagree?",
+    rows: R("Our customers trust the way we use AI|Our employees trust the way we use AI|We are open with customers about where we use AI|We move faster on AI than our governance can keep up with|Competitive pressure pushes us to deploy AI before we are fully ready|Building customer trust in our AI is a board-level priority") },
+  { id: "f9", section: SF, type: "multi", show: isBDM, max: 3, text: "What are the main barriers to (wider) AI adoption in your organization?", hint: "Select up to 3.",
+    opts: L("Accuracy and reliability concerns|Data privacy and security risks|Regulatory uncertainty|Lack of skills|Cost|Unclear return on investment|Customer or public trust concerns|Employee resistance|Reputational risk|Other"),
+    other: 10, randomize: true, anchor: [10] },
+  { id: "f10", section: SF, type: "grid", show: isBDM, cols: TRUST5, text: "How much do you trust AI vendors (the companies that build AI tools) to…",
+    rows: R("…be honest about what their products can and cannot do|…protect the data you share with them|…support you if their product causes harm") },
+  { id: "f11", section: SF, type: "scale", show: isBDM, from: 0, to: 10, ends: ["0 customers", "10 customers"],
+    text: "Out of every 10 customers, how many do you think trust AI used by companies like yours?" },
+
+  /* ---------- Section G ---------- */
+  ...MD_BASE.map((_, i) => ({ id: `g1_${i + 1}`, md: i, section: SG, type: "maxdiff", code: "G1",
+    text: "Which of these would MOST increase and LEAST increase your trust in a company's use of AI?",
+    hint: `Select one MOST and one LEAST. Screen ${i + 1} of ${MD_BASE.length}.` })),
+  { id: "g2", section: SG, type: "grid", cols: BETTER5, text: "Over the next 5 years, do you expect AI to make each of these better or worse?",
+    rows: a => R("Your job security|Your personal finances|Quality of healthcare|Access to trustworthy information|Your privacy|Society as a whole").filter(r => r.c !== 1 || employed(a)),
+    universe: R("Your job security|Your personal finances|Quality of healthcare|Access to trustworthy information|Your privacy|Society as a whole") },
+  { id: "g3", section: SG, type: "single", text: "In 5 years, do you expect to trust AI more, less, or about the same as today?",
+    opts: L("Much more|Somewhat more|About the same|Somewhat less|Much less") },
+  { id: "g4", section: SG, type: "scale", from: 0, to: 10, ends: ["0 Not at all likely", "10 Extremely likely"],
+    text: "On a scale of 0 to 10, how likely would you be to recommend that a friend or colleague use AI tools?" },
+  { id: "g5", section: SG, type: "text", min: 3, max: 600,
+    text: "If you could tell companies one thing they must do to earn your trust in their use of AI, what would it be?" },
+
+  /* ---------- Demographics ---------- */
+  { id: "q1", section: SQ, type: "single", text: "What is the highest level of education you have completed?",
+    opts: L("Less than high school|High school diploma or GED|Some college, no degree|Associate degree|Bachelor's degree|Graduate or professional degree|Prefer not to say") },
+  { id: "q2", section: SQ, type: "single", text: "What is your total annual household income before tax?",
+    opts: L("Less than $25,000|$25,000 – $49,999|$50,000 – $74,999|$75,000 – $99,999|$100,000 – $149,999|$150,000 – $199,999|$200,000 or more|Prefer not to say") },
+  { id: "q3", section: SQ, type: "single", text: "Which best describes the area where you live?",
+    opts: L("Large city|Suburb of a large city|Small city or town|Rural area") },
+  { id: "q4", section: SQ, type: "single", text: "Do you have children under 18 living in your household?", opts: L("Yes|No|Prefer not to say") },
+  { id: "q5", section: SQ, type: "single", text: "Generally speaking, how would you describe your political views?",
+    opts: L("Very liberal|Somewhat liberal|Moderate|Somewhat conservative|Very conservative|Prefer not to say") },
+  { id: "q6", section: SQ, type: "single", text: "Would you be willing to take part in a follow-up survey or interview on this topic?", opts: L("Yes|No") },
+];
+const TYPE_LABEL = { single: "Select one", select: "Select one", multi: "Select all that apply", grid: "One answer per row", text: "Open question",
+  num: "Enter a number", scale: "Select one", maxdiff: "Most and least", info: "" };
+const MSG = {
+  complete: ["Thank you!", "Your answers have been recorded. They will help show how people and businesses feel about AI."],
+  terminated: ["Thank you for your interest", "Unfortunately, based on your answers you don't qualify for this survey. Thank you for your time."],
+  quality: ["Thank you", "Unfortunately we can't accept this response. Thank you for your time."],
+  overquota: ["Thank you for your interest", "We have already received all the responses we need from people like you. Thank you for your time."],
+};
+const SPEEDER = { consumer: 360, bdm: 480 };   // about 40% of the expected 15 / 20 minutes
+
+/* ================= State ================= */
+const S = { a: {}, other: {}, idx: -1, startedAt: null, done: false, order: {}, end: null, termQ: null, quotaOk: false,
+  md: null };
+(function initMaxDiff() {
+  const perm = shuf(MD_ITEMS.map(x => x.c));               // design slot k -> item perm[k-1]
+  const screens = shuf(MD_BASE.map((b, i) => i));
+  S.md = { perm, screens: screens.map(i => shuf(MD_BASE[i].map(k => perm[k - 1]))) };
+})();
+
+const $ = id => document.getElementById(id);
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null) n.append(c);
+  return n;
+};
+const visible = q => !q.show || q.show(S.a);
+const rowsOf = q => typeof q.rows === "function" ? q.rows(S.a) : q.rows;
+const colsOf = q => q.dk ? [...q.cols, DKCOL] : q.cols;
+function ordered(q, list) {
+  if (!q.randomize) return list;
+  const key = q.orderKey || q.id;
+  if (!S.order[key]) {
+    const anchor = q.anchor || [];
+    const full = q.universe || list;
+    S.order[key] = [...shuf(full.filter(o => !anchor.includes(o.c))), ...full.filter(o => anchor.includes(o.c))].map(o => o.c);
+  }
+  return S.order[key].map(c => list.find(o => o.c === c)).filter(Boolean);
+}
+
+/* ================= Rendering ================= */
+function renderIntro() {
+  S.idx = -1;
+  $("survey").replaceChildren(
+    el("h1", { text: "Your views on AI and the companies that use it" }),
+    el("p", { class: "lead", text: "Thank you for taking part. This survey asks about your views on artificial intelligence (AI) and the companies that use it. There are no right or wrong answers." }),
+    el("dl", { class: "facts" },
+      el("div", {}, el("dt", { text: "Time needed" }), el("dd", { text: "About 15–20 minutes" })),
+      el("div", {}, el("dt", { text: "Your answers" }), el("dd", { text: "Confidential" }))),
+    el("p", { class: "small", text: "Your answers are confidential and reported only in aggregate, combined with other people's. We don't ask for your name or contact details." }),
+    el("div", { class: "actions" }, el("span"), el("button", { class: "btn", type: "button", id: "start-btn", text: "Start survey",
+      onclick: () => { S.startedAt = S.startedAt || new Date(); go(0, 1); } })));
+}
+function go(i, dir) {
+  while (i >= 0 && i < QUESTIONS.length && !visible(QUESTIONS[i])) i += dir;
+  if (i < 0) { renderIntro(); return; }
+  if (i >= QUESTIONS.length) { finish("complete", ""); return; }
+  S.idx = i; renderQuestion(); window.scrollTo({ top: 0 });
+}
+function renderQuestion() {
+  const q = QUESTIONS[S.idx];
+  const pct = Math.round((S.idx / QUESTIONS.length) * 100);
+  const err = el("div", { class: "err", id: "err", role: "alert" });
+  const R_ = { single: renderOptions, multi: renderOptions, select: renderSelect, grid: renderGrid, text: renderText, num: renderNum,
+    scale: renderScale, maxdiff: renderMaxDiff, info: renderInfo };
+  const body = R_[q.type](q, err);
+  const label = q.type === "info" ? "" : (q.code || q.id.toUpperCase());
+  $("survey").replaceChildren(...[
+    el("div", { class: "progress" }, el("div", { class: "meta" }, el("span", { text: q.section }), el("span", { text: pct + "%" })), el("div", { class: "bar" }, el("i", { style: `width:${pct}%` }))),
+    label ? el("div", { class: "qhead" }, el("span", { class: "qcode", text: label }), el("span", { class: "qtype", text: TYPE_LABEL[q.type] + (q.max && q.type === "multi" ? ` · up to ${q.max}` : "") })) : null,
+    el("h2", { class: "qtext", id: "qtext", text: q.type === "info" ? q.title : q.text }),
+    q.hint ? el("p", { class: "hint", text: q.hint }) : null,
+    body, err,
+    el("div", { class: "actions" },
+      el("button", { class: "btn ghost", type: "button", text: "Back", onclick: () => go(S.idx - 1, -1) }),
+      el("button", { class: "btn", type: "button", id: "next-btn", text: "Next", onclick: () => advance(err) }))].filter(Boolean));
+}
+function renderInfo(q) { return el("p", { class: "info", text: q.text }); }
+function renderOptions(q, err) {
+  const multi = q.type === "multi";
+  const box = el("div", { class: "options", role: multi ? "group" : "radiogroup", "aria-labelledby": "qtext" });
+  const cur = () => multi ? sel(S.a, q.id) : S.a[q.id];
+  const paint = () => {
+    const v = cur();
+    box.querySelectorAll(".opt").forEach(row => {
+      const c = +row.dataset.code, on = multi ? v.includes(c) : v === c;
+      row.classList.toggle("sel", on); row.querySelector("input").checked = on;
+      row.classList.toggle("dis", !!(multi && q.max && v.length >= q.max && !on));
+      const o = row.querySelector(".other-in"); if (o) o.hidden = !on;
+    });
+  };
+  for (const o of ordered(q, q.opts)) {
+    const input = el("input", { type: multi ? "checkbox" : "radio", name: q.id, id: `${q.id}-${o.c}`, value: o.c });
+    const label = el("label", { class: `opt ${multi ? "multi" : "single"}`, for: input.id, "data-code": o.c }, input, el("span", { class: "key" }), el("span", { text: o.l }));
+    if (q.other === o.c) {
+      const tx = el("input", { type: "text", class: "other-in", id: `${q.id}-other`, maxlength: "200", placeholder: "Please specify", value: S.other[q.id] || "" });
+      tx.addEventListener("input", () => { S.other[q.id] = tx.value; });
+      tx.addEventListener("click", e => e.stopPropagation());
+      label.append(el("span"), tx);
+    }
+    input.addEventListener("change", () => {
+      err.textContent = "";
+      if (!multi) S.a[q.id] = o.c;
+      else {
+        let v = cur().slice();
+        if (input.checked) {
+          if ((q.exclusive || []).includes(o.c)) v = [o.c];
+          else {
+            v = v.filter(c => !(q.exclusive || []).includes(c));
+            if (q.max && v.length >= q.max) { input.checked = false; err.textContent = `You can select up to ${q.max}.`; return; }
+            v.push(o.c);
+          }
+        } else v = v.filter(c => c !== o.c);
+        S.a[q.id] = v;
+      }
+      paint();
+    });
+    box.append(label);
+  }
+  paint();
+  return box;
+}
+function renderSelect(q, err) {
+  const s = el("select", { id: `${q.id}-select`, "aria-labelledby": "qtext" }, el("option", { value: "", text: "Please select…" }),
+    ...q.opts.map(o => el("option", { value: o.c, text: o.l })));
+  s.value = S.a[q.id] || "";
+  s.addEventListener("change", () => { S.a[q.id] = s.value ? +s.value : null; err.textContent = ""; });
+  return s;
+}
+function renderNum(q, err) {
+  const i = el("input", { type: "number", id: `${q.id}-num`, inputmode: "numeric", min: q.min, max: q.max, "aria-labelledby": "qtext" });
+  if (S.a[q.id] != null) i.value = S.a[q.id];
+  i.addEventListener("input", () => { S.a[q.id] = i.value === "" ? null : Number(i.value); err.textContent = ""; });
+  return i;
+}
+function renderScale(q, err) {
+  const box = el("div", { class: "scale", role: "radiogroup", "aria-labelledby": "qtext" });
+  const paint = () => box.querySelectorAll(".chip").forEach(c => { const on = S.a[q.id] === +c.dataset.code; c.classList.toggle("sel", on); c.querySelector("input").checked = on; });
+  for (let v = q.from; v <= q.to; v++) {
+    const input = el("input", { type: "radio", name: q.id, id: `${q.id}-${v}`, value: v });
+    input.addEventListener("change", () => { S.a[q.id] = v; err.textContent = ""; paint(); });
+    box.append(el("label", { class: "chip", for: input.id, "data-code": v }, input, String(v)));
+  }
+  paint();
+  return el("div", {}, box, el("div", { class: "scale-ends" }, el("span", { text: q.ends[0] }), el("span", { text: q.ends[1] })));
+}
+function renderGrid(q, err) {
+  const g = el("div", { class: "grid" });
+  for (const r of ordered(q, rowsOf(q))) {
+    const key = `${q.id}_${r.c}`;
+    const row = el("div", { class: "grow", role: "radiogroup", "aria-label": r.l, "data-row": r.c });
+    const chips = el("div", { class: "chips" });
+    const paint = () => {
+      row.classList.toggle("done", S.a[key] != null);
+      chips.querySelectorAll(".chip").forEach(c => { const on = S.a[key] === +c.dataset.code; c.classList.toggle("sel", on); c.querySelector("input").checked = on; });
+    };
+    for (const c of colsOf(q)) {
+      const input = el("input", { type: "radio", name: key, id: `${key}-${c.c}`, value: c.c });
+      input.addEventListener("change", () => { S.a[key] = c.c; err.textContent = ""; paint(); });
+      chips.append(el("label", { class: "chip" + (c.dk ? " dkc" : ""), for: input.id, "data-code": c.c }, input, c.l));
+    }
+    row.append(el("div", { class: "rl", text: r.l }), chips);
+    paint(); g.append(row);
+  }
+  return g;
+}
+function renderText(q) {
+  const w = el("div");
+  const ta = el("textarea", { id: `${q.id}-text`, maxlength: String(q.max), "aria-labelledby": "qtext" });
+  ta.value = S.a[q.id] || "";
+  const count = el("div", { class: "counter" });
+  const upd = () => { count.textContent = `${ta.value.length} / ${q.max}`; };
+  const dks = q.dk ? [].concat(q.dk) : [];
+  const boxes = dks.map((label, i) => {
+    const cb = el("input", { type: "checkbox", id: `${q.id}-dk${i + 1}` }); cb.checked = S.a[q.id + "_dk"] === i + 1;
+    cb.addEventListener("change", () => {
+      S.a[q.id + "_dk"] = cb.checked ? i + 1 : null;
+      if (cb.checked) { ta.value = ""; S.a[q.id] = ""; upd(); boxes.forEach((b, j) => { if (j !== i) b.checked = false; }); }
+    });
+    return cb;
+  });
+  ta.addEventListener("input", () => { S.a[q.id] = ta.value; if (ta.value.trim()) { S.a[q.id + "_dk"] = null; boxes.forEach(b => { b.checked = false; }); } upd(); });
+  upd();
+  w.append(ta, count, ...boxes.map((b, i) => el("label", { class: "dk", for: b.id }, b, dks[i])));
+  return w;
+}
+function renderMaxDiff(q, err) {
+  const items = S.md.screens[q.md];
+  const kb = `${q.id}_best`, kw = `${q.id}_worst`;
+  const tb = el("tbody");
+  const paint = () => tb.querySelectorAll("tr").forEach(tr => {
+    const c = +tr.dataset.code;
+    tr.querySelector(".b").checked = S.a[kb] === c; tr.querySelector(".w").checked = S.a[kw] === c;
+    tr.classList.toggle("most", S.a[kb] === c);
+  });
+  for (const c of items) {
+    const it = MD_ITEMS.find(x => x.c === c);
+    const b = el("input", { type: "radio", class: "b", name: kb, "aria-label": `Most: ${it.l}` });
+    const w = el("input", { type: "radio", class: "w", name: kw, "aria-label": `Least: ${it.l}` });
+    b.addEventListener("change", () => { S.a[kb] = c; if (S.a[kw] === c) S.a[kw] = null; err.textContent = ""; paint(); });
+    w.addEventListener("change", () => { S.a[kw] = c; if (S.a[kb] === c) S.a[kb] = null; err.textContent = ""; paint(); });
+    tb.append(el("tr", { "data-code": c }, el("td", {}, b), el("td", { text: it.l }), el("td", {}, w)));
+  }
+  paint();
+  return el("table", { class: "md" }, el("thead", {}, el("tr", {}, el("th", { text: "Most" }), el("th"), el("th", { text: "Least" }))), tb);
+}
+
+/* ================= Validation & flow ================= */
+function validate(q) {
+  const a = S.a;
+  if (q.type === "info") return "";
+  if (q.type === "single" || q.type === "select" || q.type === "scale") {
+    if (a[q.id] == null) return "Please select an answer.";
+    if (q.other === a[q.id] && !(S.other[q.id] || "").trim()) return "Please specify your answer in the text box.";
+  }
+  if (q.type === "num") {
+    const v = a[q.id];
+    if (v == null || !Number.isInteger(v) || v < q.min || v > q.max) return `Please enter a whole number between ${q.min} and ${q.max}.`;
+  }
+  if (q.type === "multi") {
+    if (!sel(a, q.id).length) return "Please select at least one answer.";
+    if (q.other && sel(a, q.id).includes(q.other) && !(S.other[q.id] || "").trim()) return "Please specify your answer in the text box.";
+  }
+  if (q.type === "grid") { const m = rowsOf(q).filter(r => a[`${q.id}_${r.c}`] == null).length; if (m) return `Please answer every row (${m} left).`; }
+  if (q.type === "text") { if (!a[q.id + "_dk"] && (a[q.id] || "").trim().length < q.min) return q.dk ? "Please type a short answer, or tick a box below." : "Please type a short answer."; }
+  if (q.type === "maxdiff") { if (a[`${q.id}_best`] == null || a[`${q.id}_worst`] == null) return "Please select one MOST and one LEAST."; }
+  return "";
+}
+const segment = a => isBDM(a) ? "bdm" : "consumer";
+function quotaCells(a) {
+  const seg = segment(a), cells = [seg];
+  const ag = ageBand(a), reg = regionOf(a);
+  if (seg === "consumer") {
+    if (ag) cells.push(`con_age${ag[0]}`);
+    if (a.s2 === 1 || a.s2 === 2) cells.push(`con_${a.s2 === 1 ? "men" : "women"}`);
+    if (reg) cells.push(`con_${reg[1].toLowerCase()}`);
+    if (a.q2) cells.push(a.q2 <= 2 ? "con_inc_lt50" : a.q2 <= 4 ? "con_inc_50_99" : a.q2 <= 7 ? "con_inc_100plus" : "con_inc_na");
+  } else {
+    if (a.s6) cells.push(a.s6 <= 4 ? "bdm_size_50_999" : "bdm_size_1000plus");
+    if (a.s9) cells.push(`bdm_ind_${a.s9}`);
+  }
+  return cells;
+}
+async function advance(err) {
+  const q = QUESTIONS[S.idx];
+  const msg = validate(q);
+  if (msg) { err.textContent = msg; return; }
+  const reason = q.term && q.term(S.a);
+  if (reason) { S.termQ = q; finish(reason.startsWith("QUALITY") ? "quality" : "terminated", reason.replace(/^QUALITY: /, "")); return; }
+  // Quota check once the screener is done (before the first main question is shown).
+  let n = S.idx + 1; while (n < QUESTIONS.length && !visible(QUESTIONS[n])) n++;
+  if (n < QUESTIONS.length && QUESTIONS[n].quotaCheck && !S.quotaOk && server) {
+    const btn = $("next-btn"); btn.disabled = true; btn.textContent = "Please wait…";
+    try {
+      const r = await (await fetch(server.api.replace("/responses", "/quota"), { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cells: quotaCells(S.a) }) })).json();
+      if (r.quotaFull || (r.full || []).length) { finish("overquota", "Quota full: " + (r.quotaFull ? "total" : r.full.join(", "))); return; }
+      S.quotaOk = true;
+    } catch (e) { btn.disabled = false; btn.textContent = "Next"; err.textContent = "We couldn't continue. Please check your connection and try again."; return; }
+  }
+  go(S.idx + 1, 1);
+}
+
+/* ================= Termination reason ================= */
+function answerText(q) {
+  const a = S.a, lab = (list, c) => { const o = (list || []).find(x => x.c === c); return o ? o.l : ""; };
+  if (q.type === "num") return String(a[q.id]);
+  if (q.type === "single" || q.type === "select") return lab(q.opts, a[q.id]);
+  if (q.type === "multi") return sel(a, q.id).map(c => lab(q.opts, c)).join("; ");
+  if (q.type === "grid") { const row = rowsOf(q).find(r => r.c === TRAP_ROW); return row ? `${row.l} → ${lab(colsOf(q), a[`${q.id}_${TRAP_ROW}`])}` : ""; }
+  return "";
+}
+function reasonBox(q) {
+  return el("div", { class: "reason", id: "term-reason" },
+    el("div", { class: "rk", text: "Why the survey ended" }),
+    el("p", {}, el("b", { text: q.id.toUpperCase() + " " }), document.createTextNode(q.text)),
+    el("p", {}, el("span", { class: "rl", text: "Your answer: " }), document.createTextNode(answerText(q))),
+    q.req ? el("p", {}, el("span", { class: "rl", text: "Requirement: " }), document.createTextNode(q.req)) : null);
+}
+
+/* ================= Index scores ================= */
+const sc = v => (v == null || v === DK || v === "") ? null : (v - 1) / 4 * 100;      // 1–5 → 0–100
+const rev = v => (v == null || v === DK || v === "") ? null : (5 - v) / 4 * 100;     // reverse-scored
+const mean = xs => { const v = xs.filter(x => x != null && !Number.isNaN(x)); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+const r1 = x => x == null ? "" : Math.round(x * 10) / 10;
+function scores(a) {
+  const g = (q, r) => a[`${q}_${r}`];
+  const c2 = mean(C2ROWS.map(r => sc(g("c2", r.c))));
+  const ai = mean([1, 2, 3, 4].map(r => sc(g("c1", r))).concat([rev(g("c1", 6)), rev(g("c1", 7)), c2]));
+  const d1 = mean(orgRows(a).map(r => sc(g("d1", r.c))));
+  const corp = mean([d1, ...[1, 2, 3, 4, 5].map(r => sc(g("d2", r))), rev(g("d2", 6)), rev(g("d2", 7))]);
+  const control = mean([1, 2, 3].map(r => sc(g("e2", r))));
+  const outlook = mean([sc(g("g2", 6)), rev(a.g3)]);
+  const parts = [[ai, .35], [corp, .35], [control, .15], [outlook, .15]].filter(p => p[0] != null);
+  const w = parts.reduce((s, p) => s + p[1], 0);
+  const hti = w ? parts.reduce((s, p) => s + p[0] * p[1], 0) / w : null;
+  const cci = adopter(a) ? mean([...[1, 2, 3, 4, 5, 6].map(r => sc(g("f3", r))), ...[1, 2, 3, 6].map(r => sc(g("f8", r))), rev(g("f8", 4)), rev(g("f8", 5))]) : null;
+  return { ai, corp, control, outlook, hti, cci };
+}
+
+/* ================= Record ================= */
+const labelIn = (list, c) => { const o = (list || []).find(x => x.c === c); return o ? o.l : ""; };
+function computeFlags(status, dur) {
+  const f = [], a = S.a;
+  if (status !== "complete") return f;
+  const lim = SPEEDER[segment(a)];
+  if (dur < lim) f.push(`Speeder: ${dur}s (< ${lim}s)`);
+  const straight = (id, skip) => { const q = QUESTIONS.find(x => x.id === id); const v = rowsOf(q).filter(r => r.c !== skip).map(r => a[`${id}_${r.c}`]).filter(x => x != null); return v.length > 3 && new Set(v).size === 1; };
+  if (straight("c1", TRAP_ROW)) f.push("Straight-lined C1");
+  if (straight("d2")) f.push("Straight-lined D2");
+  if (straight("e1")) f.push("Straight-lined E1");
+  for (const id of ["b6", "d6", "g5"]) {
+    const txt = (a[id] || "").trim();
+    if (txt && (/(.)\1{4,}/.test(txt) || !/[aeiouy]/i.test(txt) || /^(.{1,3})\1+$/i.test(txt))) f.push(`${id.toUpperCase()} possible gibberish`);
+  }
+  if (txtSame(a.b6, a.g5)) f.push("B6 and G5 identical");
+  if (sel(a, "s5").includes(3)) f.push("Works in AI (S5=3)");
+  return f;
+}
+const txtSame = (x, y) => x && y && x.trim().toLowerCase() === y.trim().toLowerCase();
+function buildRecord(status, reason) {
+  const a = S.a, now = new Date(), dur = Math.round((now - (S.startedAt || now)) / 1000);
+  const seg = segment(a), reg = regionOf(a), ag = ageBand(a);
+  const r = { status, terminate_reason: reason, flags: "", started_at: (S.startedAt || now).toISOString(), completed_at: now.toISOString(),
+    duration_sec: dur, lang: "en",
+    hSEGMENT: a.s4 ? (seg === "bdm" ? 2 : 1) : "", hSEGMENT_label: a.s4 ? (seg === "bdm" ? "Business decision-maker" : "Consumer") : "",
+    hAI_INDUSTRY: sel(a, "s5").includes(3) ? 1 : "", hAI_USER: a.b2 ? (aiUser(a) ? 1 : 0) : "",
+    hAGEBAND: ag ? ag[0] : "", hAGEBAND_label: ag ? ag[1] : "", hREGION: reg ? reg[0] : "", hREGION_label: reg ? reg[1] : "",
+    hORG_ORDER: (S.order.orgs || []).join(";"), hMD_PERM: S.md.perm.join(";"),
+    quota_cells: quotaCells(a).join(";") };
+  for (const q of QUESTIONS) {
+    if (q.type === "info") continue;
+    const shown = visible(q), t = q.type;
+    if (t === "single" || t === "select") { const v = shown ? a[q.id] : null; r[q.id] = v ?? ""; r[q.id + "_label"] = v != null ? labelIn(q.opts, v) : ""; }
+    else if (t === "num" || t === "scale") r[q.id] = shown && a[q.id] != null ? a[q.id] : "";
+    else if (t === "multi") { const v = shown ? sel(a, q.id) : []; r[q.id] = v.join(";"); r[q.id + "_label"] = v.map(c => labelIn(q.opts, c)).join("; "); }
+    else if (t === "grid") {
+      const asked = shown ? rowsOf(q).map(x => x.c) : [];
+      for (const row of (q.universe || rowsOf(q))) { const v = asked.includes(row.c) ? a[`${q.id}_${row.c}`] : null; r[`${q.id}_${row.c}`] = v ?? ""; }
+    }
+    else if (t === "text") { r[q.id] = shown ? (a[q.id] || "").trim() : ""; r[q.id + "_dk"] = shown && a[q.id + "_dk"] ? a[q.id + "_dk"] : ""; }
+    else if (t === "maxdiff") {
+      r[`${q.id}_items`] = shown ? S.md.screens[q.md].join(";") : "";
+      r[`${q.id}_best`] = shown ? a[`${q.id}_best`] ?? "" : ""; r[`${q.id}_worst`] = shown ? a[`${q.id}_worst`] ?? "" : "";
+    }
+    if (q.other) r[q.id + "_other"] = shown && sel(a, q.id).includes(q.other) ? (S.other[q.id] || "").trim() : "";
+  }
+  // MaxDiff counts: times chosen MOST minus times chosen LEAST (each item shown 3 times, range −3..+3).
+  const mdDone = MD_BASE.every((_, i) => a[`g1_${i + 1}_best`] != null);
+  for (const it of MD_ITEMS) {
+    let s = 0;
+    MD_BASE.forEach((_, i) => { if (a[`g1_${i + 1}_best`] === it.c) s++; if (a[`g1_${i + 1}_worst`] === it.c) s--; });
+    r[`g1_score_${it.c}`] = mdDone ? s : "";
+  }
+  if (status === "complete") {
+    const s = scores(a);
+    Object.assign(r, { hti_ai_trust: r1(s.ai), hti_corp_trust: r1(s.corp), hti_control: r1(s.control), hti_outlook: r1(s.outlook), hti_index: r1(s.hti),
+      hti_corp_truster: s.corp == null ? "" : (s.corp >= 62.5 ? 1 : 0), cci_index: r1(s.cci), f11_pct: a.f11 != null && isBDM(a) ? a.f11 * 10 : "",
+      g4_nps_group: a.g4 == null ? "" : a.g4 >= 9 ? "Promoter" : a.g4 >= 7 ? "Passive" : "Detractor" });
+  }
+  r.flags = computeFlags(status, dur).join(" | ");
+  return r;
+}
+async function finish(status, reason) {
+  if (S.done) return;
+  const btn = $("next-btn"); if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
+  const rec = buildRecord(status, reason);
+  let res = {};
+  if (server) {
+    rec.rid = server.rid || "";
+    try {
+      const r = await fetch(server.api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rec) });
+      if (!r.ok && r.status !== 409) throw new Error(String(r.status));
+      res = await r.json().catch(() => ({}));
+    } catch (e) {
+      if (btn) { btn.disabled = false; btn.textContent = "Try again"; }
+      const e2 = $("err"); if (e2) e2.textContent = "Your answers couldn't be saved. Check your connection and try again.";
+      return;
+    }
+  } else console.log("Preview record (not saved):", rec);
+  S.done = true;
+  showEnd(res.status || status, res.redirect || "");
+}
+function showEnd(status, redirect) {
+  S.end = { status, redirect };
+  const [h, p] = MSG[status] || MSG.terminated;
+  $("survey").replaceChildren(el("div", { class: "endmark" }), el("h1", { text: h }), el("p", { class: "lead", text: p }));
+  if (SHOW_REASON && S.termQ && (status === "terminated" || status === "quality")) $("survey").append(reasonBox(S.termQ));
+  if (redirect) setTimeout(() => { location.href = redirect; }, $("term-reason") ? 8000 : 2000);
+}
+
+if (!server) { $("banner").textContent = "Preview: answers are not saved."; $("banner").hidden = false; }
+if (server && server.closed) showEnd("overquota", server.redirect || "");
+else renderIntro();
+})();
+</script>

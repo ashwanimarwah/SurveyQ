@@ -338,6 +338,24 @@ app.register_blueprint(make_survey(
     slug="clh", title="Chuckit! Color Assortment – Dog Owners", page="clh.html", default_quota=800,
     cell_caps=_clh_caps, cell_labels=_clh_labels, extra_config=_clh_phase))
 
+# The Human Trust Index: US consumers 18+ (n=2,000) and business decision-makers (n=500) at /hti
+_HTI_IND = ("Manufacturing|Retail or wholesale|Financial services or insurance|Healthcare or pharmaceuticals|Technology, software or IT services|"
+            "Telecommunications or media|Professional services|Construction or real estate|Transportation or logistics|Energy or utilities|"
+            "Hospitality, travel or leisure|Education|Government or public sector|Non-profit|Other industry").split("|")
+_hti_labels = {"consumer": "Consumers (total)", "bdm": "Business decision-makers (total)",
+               "con_age1": "Consumers 18-34 (monitor)", "con_age2": "Consumers 35-54 (monitor)", "con_age3": "Consumers 55+ (monitor)",
+               "con_men": "Consumers – men (monitor)", "con_women": "Consumers – women (monitor)",
+               "con_west": "Consumers – West (monitor)", "con_south": "Consumers – South (monitor)",
+               "con_midwest": "Consumers – Midwest (monitor)", "con_northeast": "Consumers – Northeast (monitor)",
+               "con_inc_lt50": "Consumers – income < $50k (monitor)", "con_inc_50_99": "Consumers – income $50k–$99k (monitor)",
+               "con_inc_100plus": "Consumers – income $100k+ (monitor)", "con_inc_na": "Consumers – income not given (monitor)",
+               "bdm_size_50_999": "BDMs – 50–999 employees (monitor)", "bdm_size_1000plus": "BDMs – 1,000+ employees (monitor)",
+               **{f"bdm_ind_{i + 1}": f"BDMs – {n} (monitor)" for i, n in enumerate(_HTI_IND)}}
+app.register_blueprint(make_survey(
+    slug="hti", title="The Human Trust Index", page="hti.html", default_quota=2500,
+    cell_caps={"consumer": 2000, "bdm": 500}, cell_labels=_hti_labels))
+
+
 @app.get("/api/opt/mock")
 def opt_mock():
     """Stand-in for the Optivate game / sweepstakes until OPT_GAME_URL and OPT_FORM_URL are set (QA only)."""
