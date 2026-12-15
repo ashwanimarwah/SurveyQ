@@ -291,3 +291,23 @@ service with `ONLY_SURVEY=hti`, so `/` opens the survey and `/admin` its dashboa
   "Don't know" (99) is left out of every average.
 - **Flags:** speeder (< 360 s consumers, < 480 s BDMs), straight-lining C1/D2/E1, gibberish B6/D6/G5, B6 = G5, works in AI.
 - **Settings:** `HTI_QUOTA`, `HTI_REDIRECT_COMPLETE|TERMINATE|OVERQUOTA|QUALITY` ({rid}), `HTI_REQUIRE_RID=1`, `HTI_SHOW_REASON=0`.
+
+---
+
+# HVAC Homeowner Survey (`/hvac`)
+Programmed from the *HVAC Homeowner Survey Questionnaire* doc (2026-12-15). US single-family detached homeowners, 30+, living in
+the home, home 3+ years old, primary decision maker for home improvement. n=200 (`HVAC_QUOTA`), ~10 min, any device, no conjoint/MaxDiff.
+Runs on the main SurveyQ service next to HTI via `ALSO_SURVEYS=hvac` (adds surveys to an `ONLY_SURVEY` service; `/` still opens the first).
+
+- Panel link: `https://<domain>/hvac?rid={panel_id}` · dashboard: `/admin/hvac` · data: **Download hvac_responses.csv**
+- **Terminates:** S1 under 30, S3 non-US ZIP, S4 HVAC/trades, HVAC equipment, home improvement retail, MR/advertising, utility,
+  S5 not detached, S6 renter, S7 not primary residence, S8 under 3 years or not sure, S9 shares equally / not primary.
+  S12 not "Blue" → `quality`.
+- **Quotas (server-enforced after S12 and at submission):** region and age/gender caps at target +10 completes
+  (NE 44, MW 58, S 86, W 52; 30–44 66, 45–59 74, 60+ 90; male/female 110). Minimums of 50 air quality monitor users
+  (S11a standalone or built-in) and 50 homes over 2,500 sq ft (S10) are held by capping `no_aqm` and `no_large` at 150.
+  Override any cap with `HVAC_CAP_<CELL>` (e.g. `HVAC_CAP_NO_AQM=600` if n goes to 800).
+- **Hidden:** hSTATE, hREGION (1 NE, 2 MW, 3 S, 4 W), hAGEBAND, hAQM_USER, hLARGE_HOME, hRECENT_REPLACE (C1 ≤ 5 yrs), quota_cells, `<q>_order`.
+  Scales are coded 5 = most positive … 1. A1b and C6 are piped from A1 and C5 (top-2 box).
+- **Flags:** speeder < 240 s, straight-lining A5/C5/D1, failed D1 attention row.
+- **Settings:** `HVAC_QUOTA`, `HVAC_REDIRECT_COMPLETE|TERMINATE|OVERQUOTA|QUALITY` ({rid}), `HVAC_REQUIRE_RID=1`, `HVAC_SHOW_REASON=0`.

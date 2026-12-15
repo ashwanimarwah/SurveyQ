@@ -90,6 +90,8 @@ def _only_one_survey():
     if not ONLY_SURVEY:
         return None
     allowed = [x.strip() for x in ONLY_SURVEY.split(",") if x.strip()]
+    # ALSO_SURVEYS=hvac adds surveys to a single-survey service without changing which one "/" opens.
+    allowed += [x.strip() for x in os.environ.get("ALSO_SURVEYS", "").lower().split(",") if x.strip() and x.strip() not in allowed]
     p = request.path.rstrip("/") or "/"
     from flask import redirect
     if p == "/":
@@ -354,6 +356,19 @@ _hti_labels = {"consumer": "Consumers (total)", "bdm": "Business decision-makers
 app.register_blueprint(make_survey(
     slug="hti", title="The Human Trust Index", page="hti.html", default_quota=2500,
     cell_caps={"consumer": 2000, "bdm": 500}, cell_labels=_hti_labels))
+
+# HVAC: US single-family homeowners 30+, primary home-improvement decision makers (n=200) at /hvac.
+# Region/age/gender: soft caps at target + 5 points (10 completes). Minimums of 50 air quality monitor users and
+# 50 homes over 2,500 sq ft are held by capping the non-qualifiers at 150 (n=200 - 50).
+_HVAC_CELLS = {"reg_northeast": ("Region – Northeast (target 34)", 44), "reg_midwest": ("Region – Midwest (target 48)", 58),
+               "reg_south": ("Region – South (target 76)", 86), "reg_west": ("Region – West (target 42)", 52),
+               "age_1": ("Age 30–44 (target 56)", 66), "age_2": ("Age 45–59 (target 64)", 74), "age_3": ("Age 60+ (target 80)", 90),
+               "male": ("Male (target 100)", 110), "female": ("Female (target 100)", 110),
+               "aqm": ("Air quality monitor users (min 50)", None), "no_aqm": ("Not monitor users (cap 150 keeps 50 for users)", 150),
+               "large": ("Home over 2,500 sq ft (min 50)", None), "no_large": ("Home 2,500 sq ft or less / not sure (cap 150)", 150)}
+app.register_blueprint(make_survey(
+    slug="hvac", title="HVAC Homeowner Survey", page="hvac.html", default_quota=200,
+    cell_caps={k: v[1] for k, v in _HVAC_CELLS.items() if v[1] is not None}, cell_labels={k: v[0] for k, v in _HVAC_CELLS.items()}))
 
 
 @app.get("/api/opt/mock")

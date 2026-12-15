@@ -1,0 +1,554 @@
+<title>Home Heating and Cooling Survey</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script id="server-config">window.SURVEY_SERVER = null;</script>
+<style>
+/* Layout: one question per screen in a reading column; grids stack row by row for phones. */
+:root {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --ink: #16191d;
+  --muted: #5b6370;
+  --line: #d9dde3;
+  --accent: #1d5c4a;        /* ledger green */
+  --accent-soft: #e2ebe5;
+  --focus: #d08c1c;
+  --bad: #b23a32;
+  --font-display: "IBM Plex Serif", Georgia, serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151a; --surface: #1b1f26; --ink: #e8ebef; --muted: #9aa3ae; --line: #2f3540;
+    --accent: #8cc7a5; --accent-soft: #1d2e25; --focus: #e8b25a; --bad: #ec7d74; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151a; --surface: #1b1f26; --ink: #e8ebef; --muted: #9aa3ae; --line: #2f3540;
+  --accent: #8cc7a5; --accent-soft: #1d2e25; --focus: #e8b25a; --bad: #ec7d74; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+.wrap { max-width: 720px; margin: 0 auto; }
+header.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 18px 14px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; }
+.brandname { font-family: var(--font-display); font-weight: 600; font-size: 19px; display: block; }
+.lang { display: flex; gap: 2px; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+.lang button { font: 500 13px var(--font-mono); padding: 3px 10px; border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+.banner { font-size: 15px; padding: 10px 14px; border-radius: var(--radius); background: var(--accent-soft); margin-bottom: 20px; }
+.progress { display: grid; gap: 6px; margin-bottom: 26px; }
+.progress .meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+.bar { height: 4px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); transition: width .3s ease; }
+.qhead { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 8px; }
+.qcode { font-family: var(--font-mono); font-weight: 500; font-size: 13px; color: var(--accent); background: var(--accent-soft); padding: 1px 8px; border-radius: 6px; }
+.qtype { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+h1, h2 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4.6vw, 33px); line-height: 1.2; margin: 0 0 14px; }
+h2.qtext { font-size: clamp(20px, 3.5vw, 24px); line-height: 1.32; margin: 0 0 18px; hyphens: auto; }
+.lead { color: var(--muted); max-width: 62ch; margin: 0 0 18px; }
+.hint { color: var(--muted); font-size: 15px; margin: -8px 0 16px; }
+.options { display: grid; gap: 8px; }
+.opt { position: relative; display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; padding: 11px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+.opt:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.opt input[type=radio], .opt input[type=checkbox], .chip input { position: absolute; opacity: 0; pointer-events: none; }
+.opt .key { width: 22px; height: 22px; border: 1.5px solid var(--line); border-radius: 5px; margin-top: 2px; }
+.opt.single .key { border-radius: 50%; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.sel .key { background: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 3px var(--surface); }
+.opt.dis { opacity: .45; }
+.opt:focus-within, .chip:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.other-in { margin-top: 8px; grid-column: 2; }
+input[type=text], input[type=number], textarea { width: 100%; font: 400 17px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+textarea { min-height: 130px; resize: vertical; }
+input[type=text]:focus, input[type=number]:focus, textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--accent); }
+.dk { display: flex; gap: 8px; align-items: center; font-size: 15px; color: var(--muted); cursor: pointer; margin-top: 10px; }
+.counter { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); margin-top: 6px; text-align: right; }
+.grid { display: grid; gap: 14px; }
+.grow { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.grow.done { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.grow .rl { font-weight: 600; margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { position: relative; font-size: 14.5px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; background: var(--bg); line-height: 1.3; }
+.chip.sel { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.err { color: var(--bad); font-size: 15px; margin-top: 12px; min-height: 1.4em; }
+.actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+.btn { font: 600 16px var(--font-body); padding: 10px 22px; border-radius: 999px; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--surface); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn:focus-visible, .lang button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--line); overflow: hidden; margin: 6px 0 22px; }
+.facts div { padding: 12px 16px; background: var(--surface); }
+.facts dt { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 2px 0 0; font-weight: 600; }
+.small { font-size: 14.5px; color: var(--muted); max-width: 62ch; }
+.endmark { width: 44px; height: 4px; background: var(--focus); border-radius: 2px; margin-bottom: 18px; }
+.reason { margin-top: 22px; padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--bad); border-radius: var(--radius); background: var(--surface); display: grid; gap: 6px; max-width: 62ch; }
+.reason .rk { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.reason p { margin: 0; }
+.reason .rl { color: var(--muted); }
+.scale { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; }
+.scale .chip { text-align: center; padding: 10px 0; font-family: var(--font-mono); border-radius: 8px; }
+.ends { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+@media (max-width: 520px) { .scale { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.shortin { max-width: 200px; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div><span class="eyebrow" id="eyebrow"></span><span class="brandname" id="brandname"></span></div>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+  <main id="survey"></main>
+</div>
+
+<script>
+(() => {
+"use strict";
+/* HVAC homeowner survey: US single-family homeowners 30+, primary home-improvement decision makers, n=200, ~10 min.
+   Programmed from "HVAC Homeowner Survey Questionnaire" (Claude Doc, 2026-12-15). English only. */
+const L = s => s.split("|").map((x, i) => ({ code: String.fromCharCode(65 + i), label: x }));
+const R = s => s.split("|").map((x, i) => ({ code: "r" + (i + 1), label: x }));
+const N5 = s => s.split("|").map((x, i, arr) => ({ code: String(arr.length - i), label: x }));   // shown high → low, coded 5..1
+const SAT5 = N5("Very satisfied|Somewhat satisfied|Neither satisfied nor dissatisfied|Somewhat dissatisfied|Very dissatisfied");
+const IMP5 = N5("Extremely important|Very important|Moderately important|Slightly important|Not at all important");
+const AGR5 = N5("Strongly agree|Somewhat agree|Neither agree nor disagree|Somewhat disagree|Strongly disagree");
+const TRAP_Q = "d1", TRAP_ROW = "r8", TRAP_ANSWER = "2";   // D1 row 8 must be "Somewhat disagree" (flag, not a term)
+const SPEEDER_SECONDS = 240;
+
+/* ZIP prefix → state; Census region */
+const ZIP_RANGES = [[5,5,"NY"],[10,27,"MA"],[28,29,"RI"],[30,38,"NH"],[39,49,"ME"],[50,54,"VT"],[55,55,"MA"],[56,59,"VT"],[60,69,"CT"],[70,89,"NJ"],
+  [100,149,"NY"],[150,196,"PA"],[197,199,"DE"],[200,200,"DC"],[201,201,"VA"],[202,205,"DC"],[206,219,"MD"],[220,246,"VA"],[247,268,"WV"],[270,289,"NC"],
+  [290,299,"SC"],[300,319,"GA"],[320,339,"FL"],[341,349,"FL"],[350,369,"AL"],[370,385,"TN"],[386,397,"MS"],[398,399,"GA"],[400,427,"KY"],[430,459,"OH"],
+  [460,479,"IN"],[480,499,"MI"],[500,528,"IA"],[530,549,"WI"],[550,567,"MN"],[569,569,"DC"],[570,577,"SD"],[580,588,"ND"],[590,599,"MT"],[600,629,"IL"],
+  [630,658,"MO"],[660,679,"KS"],[680,693,"NE"],[700,714,"LA"],[716,729,"AR"],[730,732,"OK"],[733,733,"TX"],[734,749,"OK"],[750,799,"TX"],[800,816,"CO"],
+  [820,831,"WY"],[832,838,"ID"],[840,847,"UT"],[850,865,"AZ"],[870,884,"NM"],[885,885,"TX"],[889,898,"NV"],[900,961,"CA"],[967,968,"HI"],[970,979,"OR"],
+  [980,994,"WA"],[995,999,"AK"]];
+const REGION = { Northeast: "CT ME MA NH RI VT NJ NY PA", Midwest: "IL IN MI OH WI IA KS MN MO NE ND SD",
+  South: "DE DC FL GA MD NC SC VA WV AL KY MS TN AR LA OK TX", West: "AZ CO ID MT NV NM UT WY AK CA HI OR WA" };
+const REG_CODE = { Northeast: 1, Midwest: 2, South: 3, West: 4 };
+function zipState(z) { if (!/^\d{5}$/.test(z || "")) return ""; const p = parseInt(z.slice(0, 3), 10); const r = ZIP_RANGES.find(([lo, hi]) => p >= lo && p <= hi); return r ? r[2] : ""; }
+function stateRegion(st) { for (const [k, v] of Object.entries(REGION)) if (v.split(" ").includes(st)) return k; return ""; }
+const regionOf = a => stateRegion(zipState(a.s3));
+const AGEBANDS = [[30, 44, 1, "30-44"], [45, 59, 2, "45-59"], [60, 200, 3, "60+"]];
+const ageBand = a => { const x = AGEBANDS.find(b => a.s1 >= b[0] && a.s1 <= b[1]); return x ? [x[2], x[3]] : null; };
+const aqm = a => a.s11a === "A" || a.s11a === "B";
+const large = a => ["D", "E", "F"].includes(a.s10);
+const recent = a => ["A", "B"].includes(a.c1);
+
+const A1OPTS = L("Central furnace – gas or propane|Central furnace – oil|Central furnace – electric|Heat pump with ducts (central)|Ductless mini-split heat pump|Boiler with radiators or radiant floors|Electric baseboard or wall heaters|Wood, pellet or gas fireplace or stove|Other|Not sure");
+const C5ROWS = R("Upfront price|Energy efficiency and operating cost|Brand reputation|Warranty length and coverage|Contractor's recommendation|Indoor air quality features (filtration, humidity control, ventilation)|Quiet operation|Smart or app-based controls|Available rebates and tax credits|Financing options|Environmental impact or refrigerant type");
+const topBox = a => C5ROWS.filter(r => ["4", "5"].includes(a["c5_" + r.code]));
+
+const SCR = "About you and your home", SA = "Your heating and cooling", SB = "Indoor air quality", SC = "Buying a system", SD = "Your views", SE = "Final questions";
+
+const QUESTIONS = [
+  /* ---------- Screener ---------- */
+  { id: "s1", section: SCR, type: "num", min: 1, max: 120, text: "What is your age?", hint: "Please enter your age in years.",
+    terminate: a => a.s1 < 30 ? "S1: under 30" : null, req: "This survey is for people aged 30 or older." },
+  { id: "s2", section: SCR, type: "single", text: "How do you describe your gender?", options: L("Male|Female|Non-binary or another gender|Prefer not to say") },
+  { id: "s3", section: SCR, type: "zip", text: "What is your ZIP code?", hint: "Please enter your 5-digit ZIP code.",
+    terminate: a => !regionOf(a) ? "S3: not a US ZIP code" : null, req: "This survey is for people living in the United States." },
+  { id: "s4", section: SCR, type: "multi", text: "Do you or anyone in your household work in any of these industries?", hint: "Select all that apply.",
+    options: L("HVAC, plumbing or electrical contracting|Manufacturing or selling heating, cooling or air quality equipment|Home improvement retail|Market research or advertising|Gas or electric utility|Healthcare|Education|Financial services|None of these"),
+    exclusive: ["I"], randomize: true, anchor: ["I"],
+    terminate: a => (a.s4 || []).some(c => "ABCDE".includes(c)) ? "S4: sensitive industry" : null,
+    req: "People who work, or live with someone who works, in HVAC or related trades, HVAC equipment, home improvement retail, market research, advertising or utilities can't take part." },
+  { id: "s5", section: SCR, type: "single", text: "Which best describes the home you live in?",
+    options: L("Single-family detached house|Townhouse, rowhouse or duplex (attached)|Apartment or condo in a multi-unit building|Mobile or manufactured home|Other"),
+    terminate: a => a.s5 !== "A" ? "S5: not a single-family detached home" : null, req: "This survey is for people who live in a single-family detached house." },
+  { id: "s6", section: SCR, type: "single", text: "Do you or someone in your household own this home, or do you rent it?",
+    options: L("Own, with a mortgage or loan|Own, free and clear|Rent|Other arrangement"),
+    terminate: a => !["A", "B"].includes(a.s6) ? "S6: does not own the home" : null, req: "This survey is for homeowners." },
+  { id: "s7", section: SCR, type: "single", text: "Is this the home where you live most of the year?",
+    options: L("Yes, it's my primary residence|No, it's a second home, vacation home or rental property"),
+    terminate: a => a.s7 !== "A" ? "S7: not primary residence" : null, req: "This survey is for people answering about the home they live in." },
+  { id: "s8", section: SCR, type: "single", text: "Approximately how old is your home?",
+    options: L("Less than 3 years old|3–10 years old|11–20 years old|21–40 years old|More than 40 years old|Not sure"),
+    terminate: a => a.s8 === "A" ? "S8: home less than 3 years old" : a.s8 === "F" ? "S8: home age not known" : null,
+    req: "This survey is for homes that are at least 3 years old." },
+  { id: "s9", section: SCR, type: "single", text: "Which best describes your role in decisions about home improvement projects, such as heating and cooling, roofing or remodeling?",
+    options: L("I make these decisions on my own|I'm the primary decision maker, but I consult others|I share these decisions equally with someone else|Someone else is the primary decision maker|I'm not involved in these decisions"),
+    terminate: a => !["A", "B"].includes(a.s9) ? "S9: not the primary decision maker" : null,
+    req: "This survey is for the person who makes most home improvement decisions." },
+  { id: "s10", section: SCR, type: "single", text: "Approximately how large is your home?", hint: "Finished living space in square feet, not counting the garage.",
+    options: L("Less than 1,500 sq ft|1,500–1,999 sq ft|2,000–2,500 sq ft|2,501–3,000 sq ft|3,001–4,000 sq ft|More than 4,000 sq ft|Not sure") },
+  { id: "s11", section: SCR, type: "multi", text: "Which of these devices do you currently use in your home?", hint: "Select all that apply.",
+    options: L("Smart thermostat (e.g., Nest, ecobee, Honeywell)|Indoor air quality monitor|Air purifier|Humidifier or dehumidifier|Smart speaker or display|Smart smoke or carbon monoxide detector|Video doorbell or security camera|None of these"),
+    exclusive: ["H"], randomize: true, anchor: ["H"] },
+  { id: "s11a", section: SCR, type: "single", show: a => (a.s11 || []).includes("B"), text: "What kind of air quality monitor do you use?",
+    options: L("A standalone device that measures air quality (such as particulates, CO2, VOCs or humidity)|An air quality sensor built into another device (such as a thermostat, air purifier or HVAC system)|Not sure") },
+  { id: "s12", section: SCR, type: "single", text: "To show you're reading carefully, please select \"Blue\" from the list below.",
+    options: L("Red|Green|Blue|Yellow"), randomize: true,
+    terminate: a => a.s12 !== "C" ? "QUALITY: failed attention check (S12)" : null, req: "The question asked for \"Blue\"." },
+
+  /* ---------- A. Current HVAC system ---------- */
+  { id: "a1", section: SA, type: "multi", quotaCheck: true, intro: "First, some questions about how your home is heated and cooled.",
+    text: "How is your home heated?", hint: "Select all that apply.", options: A1OPTS, other: "I", otherPrompt: "Please specify", exclusive: ["J"] },
+  { id: "a1b", section: SA, type: "single", show: a => (a.a1 || []).filter(c => c !== "J").length > 1, text: "Which is the main way your home is heated?",
+    options: a => A1OPTS.filter(o => (a.a1 || []).includes(o.code)), labels: A1OPTS },
+  { id: "a2", section: SA, type: "multi", text: "How is your home cooled?", hint: "Select all that apply.",
+    options: L("Central air conditioning|Heat pump with ducts (central)|Ductless mini-split|Window or portable air conditioner|Evaporative (swamp) cooler|Whole-house or ceiling fans only|None|Not sure"),
+    exclusive: ["G", "H"] },
+  { id: "a3", section: SA, type: "single", text: "Approximately how old is your main heating and cooling equipment?",
+    options: L("Less than 5 years|5–9 years|10–14 years|15–19 years|20 years or more|Not sure") },
+  { id: "a4", section: SA, type: "single", text: "What brand is your main heating and cooling equipment?",
+    options: L("American Standard|Bryant|Carrier|Daikin|Goodman|Lennox|Mitsubishi Electric|Rheem|Ruud|Trane|York|Other|Not sure"), other: "L", otherPrompt: "Please specify" },
+  { id: "a5", section: SA, type: "grid", text: "How satisfied are you with your current heating and cooling system on each of these?",
+    rows: R("Keeping every room at a comfortable temperature|Energy efficiency and utility costs|Quiet operation|Reliability|Indoor air quality|Ease of controlling it|Overall satisfaction"),
+    cols: SAT5, randomize: true, anchor: ["r7"] },
+  { id: "a6", section: SA, type: "single", text: "When did a professional last service or maintain your heating and cooling system?",
+    options: L("Within the past 6 months|6–12 months ago|1–2 years ago|More than 2 years ago|Never, since I've lived here|Not sure") },
+  { id: "a7", section: SA, type: "single", text: "Do you have a maintenance or service plan with an HVAC company?", options: L("Yes|No|Not sure") },
+
+  /* ---------- B. Indoor air quality ---------- */
+  { id: "b1", section: SB, type: "single", text: "How concerned are you about the quality of the air inside your home?",
+    options: N5("Extremely concerned|Very concerned|Moderately concerned|Slightly concerned|Not at all concerned") },
+  { id: "b2", section: SB, type: "multi", text: "Which of these have you noticed in your home in the past 12 months?", hint: "Select all that apply.",
+    options: L("Excess dust|Pollen or allergy symptoms indoors|Pet dander or odors|Air that feels too humid or damp|Air that feels too dry|Mold or mildew|Cooking or other lingering odors|Smoke from wildfires or outdoor pollution coming inside|Chemical smells (paint, cleaners, new furniture)|Stuffy air or poor ventilation|None of these"),
+    exclusive: ["K"], randomize: true, anchor: ["K"] },
+  { id: "b3", section: SB, type: "multi", text: "Which of these air quality products do you have in your home?", hint: "Select all that apply.",
+    options: L("Higher-grade HVAC filter (MERV 11 or above, or HEPA)|Whole-home air purifier or UV light installed in the HVAC system|Whole-home humidifier|Whole-home dehumidifier|Fresh-air ventilation system (ERV or HRV)|Portable air purifier|Portable humidifier or dehumidifier|None of these"),
+    exclusive: ["H"], randomize: true, anchor: ["H"] },
+  { id: "b4", section: SB, type: "single", show: aqm, text: "What brand is your air quality monitor?",
+    options: L("Airthings|Amazon|Awair|ecobee|Google Nest|Honeywell|IQAir|PurpleAir|uHoo|Other|Not sure"), other: "J", otherPrompt: "Please specify" },
+  { id: "b5", section: SB, type: "multi", show: aqm, text: "Why did you start using an air quality monitor?", hint: "Select all that apply.",
+    options: L("Allergies, asthma or other health concerns in the household|Wildfire smoke or outdoor pollution|Concern about mold or humidity|Concern about radon or chemicals|New baby or young children|It came with another device I bought|Curiosity or interest in smart-home tech|A contractor or professional recommended it|Other"),
+    other: "I", otherPrompt: "Please specify", randomize: true, anchor: ["I"] },
+  { id: "b6", section: SB, type: "single", show: aqm, text: "How often do you check its readings?",
+    options: L("Daily or more|A few times a week|About once a week|A few times a month|Less often|Only when it sends an alert") },
+  { id: "b7", section: SB, type: "multi", show: aqm, text: "Which of these have you done because of what your monitor showed?", hint: "Select all that apply.",
+    options: L("Opened windows or ran fans|Changed or upgraded my HVAC filter|Bought a portable air purifier, humidifier or dehumidifier|Called an HVAC contractor|Installed a whole-home air quality product|Replaced or upgraded my HVAC system|Changed cooking, cleaning or other habits|None of these"),
+    exclusive: ["H"], randomize: true, anchor: ["H"] },
+  { id: "b8", section: SB, type: "single", show: a => !aqm(a), text: "How interested would you be in using an indoor air quality monitor in the next 12 months?",
+    options: N5("Extremely interested|Very interested|Moderately interested|Slightly interested|Not at all interested") },
+
+  /* ---------- C. Replacement and purchase process ---------- */
+  { id: "c1", section: SC, type: "single", text: "Have you replaced or installed major heating or cooling equipment in this home?",
+    options: L("Yes, within the past 2 years|Yes, 3–5 years ago|Yes, more than 5 years ago|No, never") },
+  { id: "c2", section: SC, type: "single", text: "How likely are you to replace or upgrade your main heating or cooling equipment in the next 2 years?",
+    options: N5("Extremely likely|Very likely|Moderately likely|Slightly likely|Not at all likely") },
+  { id: "c3", section: SC, type: "multi", max: 3, hint: "Select up to 3.",
+    text: a => recent(a) ? "What were the main reasons you replaced your system?" : "What would be the main reasons for replacing your system?",
+    options: L("System broke down or stopped working|System was getting old|High energy bills|Rooms too hot or too cold|Indoor air quality concerns|Rebates, tax credits or utility incentives|Part of a remodel or addition|Preparing to sell the home|A contractor recommended it|Environmental reasons, such as switching from gas|Other"),
+    other: "K", otherPrompt: "Please specify", randomize: true, anchor: ["K"] },
+  { id: "c4", section: SC, type: "multi", hint: "Select all that apply.",
+    text: a => recent(a) ? "Which sources did you use to research your new system?" : "Which sources would you use to research a new system?",
+    options: L("HVAC contractor or technician|Friends, family or neighbors|Online reviews (Google, Yelp, Angi, etc.)|Manufacturer websites|Home improvement retailer (Home Depot, Lowe's)|Utility company website or program|YouTube or social media|Consumer Reports or other review publications|AI assistants or chatbots|Other"),
+    other: "J", otherPrompt: "Please specify", randomize: true, anchor: ["J"] },
+  { id: "c5", section: SC, type: "grid", text: "How important are each of these when choosing a new heating and cooling system?", rows: C5ROWS, cols: IMP5, randomize: true },
+  { id: "c6", section: SC, type: "single", show: a => topBox(a).length >= 2, text: "And which one of these is the most important to you?",
+    options: a => topBox(a), labels: C5ROWS },
+  { id: "c7", section: SC, type: "single",
+    text: a => recent(a) ? "How did you find the company that installed it?" : "How would you find a company to install it?",
+    options: L("A company I've used before|Recommendation from friends, family or neighbors|Online search or reviews|Home services marketplace (Angi, Thumbtack, etc.)|Home improvement retailer|Manufacturer's dealer locator|Utility company program|Other"),
+    other: "H", otherPrompt: "Please specify", randomize: true, anchor: ["H"] },
+  { id: "c8", section: SC, type: "single",
+    text: a => recent(a) ? "How many quotes did you get before deciding?" : "How many quotes would you get before deciding?",
+    options: L("1|2|3|4 or more|Not sure") },
+  { id: "c9", section: SC, type: "single", text: "What would you expect to pay for a full replacement of your main heating and cooling system, including installation?",
+    options: L("Less than $5,000|$5,000–$9,999|$10,000–$14,999|$15,000–$19,999|$20,000 or more|Not sure") },
+
+  /* ---------- D. Attitudes ---------- */
+  { id: "d1", section: SD, type: "grid", text: "How much do you agree or disagree with each statement?", cols: AGR5, randomize: true,
+    rows: R("I'd pay more for a system that noticeably improves my indoor air quality|I'd rather replace my system before it fails than wait for a breakdown|I trust HVAC contractors to recommend what's best for me, not what earns them the most|Lower energy bills matter more to me than a lower upfront price|I want to monitor and control my heating and cooling from my phone|Knowing my indoor air quality readings would change how I run my HVAC system|I find it hard to judge whether an HVAC quote is fair|For quality purposes, please select \"Somewhat disagree\" for this row") },
+  { id: "d2", section: SD, type: "single", text: "The next time you replace your heating system, how likely are you to consider a heat pump?",
+    options: L("I already have one|Definitely would consider|Probably would consider|Probably would not consider|Definitely would not consider|I'm not familiar with heat pumps") },
+
+  /* ---------- E. Demographics ---------- */
+  { id: "e1", section: SE, type: "single", intro: "Finally, a few questions for classification purposes only.", text: "How long have you lived in this home?",
+    options: L("Less than 2 years|2–4 years|5–9 years|10–19 years|20 years or more|Prefer not to say") },
+  { id: "e2", section: SE, type: "single", text: "Including yourself, how many people live in your household?", options: L("1|2|3|4|5 or more|Prefer not to say") },
+  { id: "e3", section: SE, type: "single", text: "Are there children under 18 living in your household?", options: L("Yes|No|Prefer not to say") },
+  { id: "e4", section: SE, type: "single", text: "Does anyone in your household have allergies, asthma or another respiratory condition?", options: L("Yes|No|Not sure|Prefer not to say") },
+  { id: "e5", section: SE, type: "single", text: "What was your total household income before taxes in 2025?",
+    options: L("Less than $50,000|$50,000–$74,999|$75,000–$99,999|$100,000–$149,999|$150,000–$199,999|$200,000 or more|Prefer not to say") },
+  { id: "e6", section: SE, type: "single", text: "What is the highest level of education you've completed?",
+    options: L("High school or less|Some college or associate degree|Bachelor's degree|Graduate degree|Prefer not to say") },
+  { id: "e7", section: SE, type: "multi", text: "Which best describes your race or ethnicity?", hint: "Select all that apply.",
+    options: L("Hispanic or Latino|White|Black or African American|Asian|American Indian or Alaska Native|Native Hawaiian or Pacific Islander|Another race or ethnicity|Prefer not to say"),
+    exclusive: ["H"] },
+];
+
+const TYPE_LABEL = { single: "Select one", multi: "Select all that apply", grid: "One answer per row", num: "Enter a number", zip: "Enter your ZIP code" };
+const UI = {
+  eyebrow: "QuestionLab · Online survey", name: "Home Heating and Cooling Survey",
+  title: "Tell us about heating and cooling your home",
+  lead: "We'd like to learn how you heat and cool your home, how you think about the air inside it, and how you make decisions about these systems. There are no right or wrong answers.",
+  time: "Time needed", timeV: "About 10 minutes", anon: "Your answers", anonV: "Confidential",
+  privacy: "Your answers are combined with others' and used for research only. We don't ask for your name or contact details. Please answer every question honestly and carefully.",
+  preview: "Preview: answers are not saved.",
+};
+const MSG = {
+  complete: ["Thank you for your time.", "Your answers have been recorded."],
+  terminated: ["Thank you for your interest", "Unfortunately, based on your answers you don't qualify for this survey. Thank you for your time."],
+  quality: ["Thank you", "Unfortunately we can't accept this response. Thank you for your time."],
+  overquota: ["Thank you for your interest", "We have already received all the responses we need from people like you. Thank you for your time."],
+};
+const SHOW_REASON = !window.SURVEY_SERVER || window.SURVEY_SERVER.showReason !== false;
+
+/* ================= Engine ================= */
+const S = { a: {}, other: {}, idx: -1, startedAt: null, done: false, order: {}, end: null, termQ: null, quotaOk: false };
+const server = window.SURVEY_SERVER;
+const $ = id => document.getElementById(id);
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null) n.append(c);
+  return n;
+};
+const qt = q => typeof q.text === "function" ? q.text(S.a) : q.text;
+const opts = q => typeof q.options === "function" ? q.options(S.a) : q.options;
+const labelList = q => q.labels || q.options;
+const visible = q => !q.show || q.show(S.a);
+const shuffle = arr => { const x = arr.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
+function ordered(q, list) {
+  if (!q.randomize) return list;
+  if (!S.order[q.id]) {
+    const anchor = q.anchor || [];
+    S.order[q.id] = [...shuffle(list.filter(o => !anchor.includes(o.code))), ...list.filter(o => anchor.includes(o.code))].map(o => o.code);
+  }
+  return S.order[q.id].map(c => list.find(o => o.code === c)).filter(Boolean);
+}
+
+function header() {
+  $("eyebrow").textContent = UI.eyebrow; $("brandname").textContent = UI.name;
+  if (!server) { $("banner").textContent = UI.preview; $("banner").hidden = false; }
+}
+function renderIntro() {
+  S.idx = -1;
+  $("survey").replaceChildren(
+    el("h1", { text: UI.title }), el("p", { class: "lead", text: UI.lead }),
+    el("dl", { class: "facts" },
+      el("div", {}, el("dt", { text: UI.time }), el("dd", { text: UI.timeV })),
+      el("div", {}, el("dt", { text: UI.anon }), el("dd", { text: UI.anonV }))),
+    el("p", { class: "small", text: UI.privacy }),
+    el("div", { class: "actions" }, el("span"), el("button", { class: "btn", type: "button", id: "start-btn", text: "Start survey", onclick: () => { S.startedAt = S.startedAt || new Date(); go(0, 1); } })));
+}
+function go(i, dir) {
+  while (i >= 0 && i < QUESTIONS.length && !visible(QUESTIONS[i])) i += dir;
+  if (i < 0) { renderIntro(); return; }
+  if (i >= QUESTIONS.length) { finish("complete", ""); return; }
+  S.idx = i; renderQuestion(); window.scrollTo({ top: 0 });
+}
+function renderQuestion() {
+  const q = QUESTIONS[S.idx];
+  const pct = Math.round((S.idx / QUESTIONS.length) * 100);
+  const err = el("div", { class: "err", id: "err", role: "alert" });
+  const body = { single: renderOptions, multi: renderOptions, grid: renderGrid, num: renderNum, zip: renderZip }[q.type](q, err);
+  $("survey").replaceChildren(
+    el("div", { class: "progress" }, el("div", { class: "meta" }, el("span", { text: q.section }), el("span", { text: pct + "%" })), el("div", { class: "bar" }, el("i", { style: `width:${pct}%` }))),
+    q.intro ? el("p", { class: "lead", text: q.intro }) : null,
+    el("div", { class: "qhead" }, el("span", { class: "qcode", text: q.id.toUpperCase() }), el("span", { class: "qtype", text: TYPE_LABEL[q.type] + (q.max && q.type === "multi" ? ` · up to ${q.max}` : "") })),
+    el("h2", { class: "qtext", id: "qtext", text: qt(q) }),
+    q.hint ? el("p", { class: "hint", text: q.hint }) : null,
+    body, err,
+    el("div", { class: "actions" },
+      el("button", { class: "btn ghost", type: "button", text: "Back", onclick: () => go(S.idx - 1, -1) }),
+      el("button", { class: "btn", type: "button", id: "next-btn", text: "Next", onclick: () => advance(err) })));
+}
+function renderOptions(q, err) {
+  const multi = q.type === "multi";
+  const box = el("div", { class: "options", role: multi ? "group" : "radiogroup", "aria-labelledby": "qtext" });
+  const cur = () => S.a[q.id] || (multi ? [] : null);
+  const paint = () => {
+    const v = cur();
+    box.querySelectorAll(".opt").forEach(row => {
+      const on = multi ? v.includes(row.dataset.code) : v === row.dataset.code;
+      row.classList.toggle("sel", on); row.querySelector("input").checked = on;
+      row.classList.toggle("dis", !!(multi && q.max && v.length >= q.max && !on));
+      const o = row.querySelector(".other-in"); if (o) o.hidden = !on;
+    });
+  };
+  const list = opts(q);
+  if (!multi && S.a[q.id] && !list.some(o => o.code === S.a[q.id])) delete S.a[q.id];   // piped list changed after going back
+  for (const o of ordered(q, list)) {
+    const input = el("input", { type: multi ? "checkbox" : "radio", name: q.id, id: `${q.id}-${o.code}`, value: o.code });
+    const label = el("label", { class: `opt ${multi ? "multi" : "single"}`, for: input.id, "data-code": o.code }, input, el("span", { class: "key" }), el("span", { text: o.label }));
+    if (q.other === o.code) {
+      const tx = el("input", { type: "text", class: "other-in", id: `${q.id}-other`, maxlength: "200", placeholder: q.otherPrompt, value: S.other[q.id] || "" });
+      tx.addEventListener("input", () => { S.other[q.id] = tx.value; });
+      tx.addEventListener("click", e => e.stopPropagation());
+      label.append(el("span"), tx);
+    }
+    input.addEventListener("change", () => {
+      err.textContent = "";
+      if (!multi) S.a[q.id] = o.code;
+      else {
+        let v = cur().slice();
+        if (input.checked) {
+          if ((q.exclusive || []).includes(o.code)) v = [o.code];
+          else {
+            v = v.filter(c => !(q.exclusive || []).includes(c));
+            if (q.max && v.length >= q.max) { input.checked = false; err.textContent = `You can select up to ${q.max}.`; return; }
+            v.push(o.code);
+          }
+        } else v = v.filter(c => c !== o.code);
+        S.a[q.id] = v;
+      }
+      paint();
+    });
+    box.append(label);
+  }
+  paint();
+  return box;
+}
+function renderGrid(q, err) {
+  const g = el("div", { class: "grid" });
+  for (const r of ordered(q, q.rows)) {
+    const key = `${q.id}_${r.code}`;
+    const row = el("div", { class: "grow", role: "radiogroup", "aria-label": r.label, "data-row": r.code });
+    const chips = el("div", { class: "chips" });
+    const paint = () => {
+      row.classList.toggle("done", !!S.a[key]);
+      chips.querySelectorAll(".chip").forEach(c => { const on = S.a[key] === c.dataset.code; c.classList.toggle("sel", on); c.querySelector("input").checked = on; });
+    };
+    for (const c of q.cols) {
+      const input = el("input", { type: "radio", name: key, id: `${key}-${c.code}`, value: c.code });
+      input.addEventListener("change", () => { S.a[key] = c.code; err.textContent = ""; paint(); });
+      chips.append(el("label", { class: "chip", for: input.id, "data-code": c.code }, input, c.label));
+    }
+    row.append(el("div", { class: "rl", text: r.label }), chips);
+    paint(); g.append(row);
+  }
+  return g;
+}
+function renderNum(q, err) {
+  const i = el("input", { type: "number", class: "shortin", id: `${q.id}-num`, inputmode: "numeric", min: q.min, max: q.max, "aria-labelledby": "qtext" });
+  if (S.a[q.id] != null) i.value = S.a[q.id];
+  i.addEventListener("input", () => { S.a[q.id] = i.value === "" ? null : Number(i.value); err.textContent = ""; });
+  return i;
+}
+function renderZip(q, err) {
+  const i = el("input", { type: "text", class: "shortin", inputmode: "numeric", id: `${q.id}-zip`, maxlength: "5", autocomplete: "postal-code", value: S.a[q.id] || "", "aria-labelledby": "qtext" });
+  i.addEventListener("input", () => { i.value = i.value.replace(/\D/g, "").slice(0, 5); S.a[q.id] = i.value; err.textContent = ""; });
+  return i;
+}
+function validate(q) {
+  const a = S.a;
+  if (q.type === "single") { if (!a[q.id]) return "Please select an answer."; if (q.other === a[q.id] && !(S.other[q.id] || "").trim()) return "Please specify your answer in the text box."; }
+  if (q.type === "multi") { if (!(a[q.id] || []).length) return "Please select at least one answer."; if (q.other && a[q.id].includes(q.other) && !(S.other[q.id] || "").trim()) return "Please specify your answer in the text box."; }
+  if (q.type === "grid") { const m = q.rows.filter(r => !a[`${q.id}_${r.code}`]).length; if (m) return `Please answer every row (${m} left).`; }
+  if (q.type === "num") { const v = a[q.id]; if (v == null || !Number.isInteger(v) || v < q.min || v > q.max) return `Please enter a whole number between ${q.min} and ${q.max}.`; }
+  if (q.type === "zip" && !/^\d{5}$/.test(a[q.id] || "")) return "Please enter a 5-digit ZIP code.";
+  return "";
+}
+function quotaCells(a) {
+  const cells = [], reg = regionOf(a), ag = ageBand(a);
+  if (reg) cells.push("reg_" + reg.toLowerCase());
+  if (ag) cells.push("age_" + ag[0]);
+  if (a.s2 === "A") cells.push("male"); else if (a.s2 === "B") cells.push("female");
+  cells.push(aqm(a) ? "aqm" : "no_aqm");
+  cells.push(large(a) ? "large" : "no_large");
+  return cells;
+}
+async function advance(err) {
+  const q = QUESTIONS[S.idx];
+  const msg = validate(q);
+  if (msg) { err.textContent = msg; return; }
+  const reason = q.terminate && q.terminate(S.a);
+  if (reason) { S.termQ = q; finish(reason.startsWith("QUALITY") ? "quality" : "terminated", reason.replace(/^QUALITY: /, "")); return; }
+  // Quota check once the screener is done (before the first main question is shown).
+  let n = S.idx + 1; while (n < QUESTIONS.length && !visible(QUESTIONS[n])) n++;
+  if (n < QUESTIONS.length && QUESTIONS[n].quotaCheck && !S.quotaOk && server) {
+    const btn = $("next-btn"); btn.disabled = true; btn.textContent = "Please wait…";
+    try {
+      const r = await (await fetch(server.api.replace("/responses", "/quota"), { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cells: quotaCells(S.a) }) })).json();
+      if (r.quotaFull || (r.full || []).length) { finish("overquota", "Quota full: " + (r.quotaFull ? "total" : r.full.join(", "))); return; }
+      S.quotaOk = true;
+    } catch (e) { btn.disabled = false; btn.textContent = "Next"; err.textContent = "We couldn't continue. Please check your connection and try again."; return; }
+  }
+  go(S.idx + 1, 1);
+}
+
+/* ================= Termination reason ================= */
+function answerText(q) {
+  const a = S.a, lab = (list, c) => { const o = (list || []).find(x => x.code === c); return o ? o.label : ""; };
+  if (q.type === "num" || q.type === "zip") return String(a[q.id] ?? "");
+  if (q.type === "single") return lab(labelList(q), a[q.id]);
+  if (q.type === "multi") return (a[q.id] || []).map(c => lab(labelList(q), c)).join("; ");
+  return "";
+}
+function reasonBox(q) {
+  return el("div", { class: "reason", id: "term-reason" },
+    el("div", { class: "rk", text: "Why the survey ended" }),
+    el("p", {}, el("b", { text: q.id.toUpperCase() + " " }), document.createTextNode(qt(q))),
+    el("p", {}, el("span", { class: "rl", text: "Your answer: " }), document.createTextNode(answerText(q))),
+    q.req ? el("p", {}, el("span", { class: "rl", text: "Requirement: " }), document.createTextNode(q.req)) : null);
+}
+
+/* ================= Record ================= */
+const lab = (list, code) => { const o = (list || []).find(x => x.code === code); return o ? o.label : ""; };
+function computeFlags(status, dur) {
+  const f = [], a = S.a;
+  if (status !== "complete") return f;
+  if (dur < SPEEDER_SECONDS) f.push(`Speeder: ${dur}s`);
+  const straight = (id, skip) => { const q = QUESTIONS.find(x => x.id === id); const v = q.rows.filter(r => r.code !== skip).map(r => a[`${id}_${r.code}`]).filter(Boolean); return v.length > 3 && new Set(v).size === 1; };
+  if (straight("a5")) f.push("Straight-lined A5");
+  if (straight("c5")) f.push("Straight-lined C5");
+  if (straight("d1", TRAP_ROW)) f.push("Straight-lined D1");
+  if (a[`${TRAP_Q}_${TRAP_ROW}`] && a[`${TRAP_Q}_${TRAP_ROW}`] !== TRAP_ANSWER) f.push("Failed D1 attention check");
+  return f;
+}
+function buildRecord(status, reason) {
+  const now = new Date(), a = S.a, dur = Math.round((now - (S.startedAt || now)) / 1000);
+  const st = zipState(a.s3), reg = regionOf(a), ag = ageBand(a);
+  const r = { status, terminate_reason: reason, flags: "", started_at: (S.startedAt || now).toISOString(), completed_at: now.toISOString(), duration_sec: dur, lang: "en",
+    hSTATE: st, hREGION: reg ? REG_CODE[reg] : "", hREGION_label: reg, hAGEBAND: ag ? ag[0] : "", hAGEBAND_label: ag ? ag[1] : "",
+    hAQM_USER: a.s11 ? (aqm(a) ? 1 : 0) : "", hLARGE_HOME: a.s10 ? (large(a) ? 1 : 0) : "", hRECENT_REPLACE: a.c1 ? (recent(a) ? 1 : 0) : "",
+    quota_cells: quotaCells(a).join(";") };
+  for (const q of QUESTIONS) {
+    const shown = visible(q);
+    if (q.type === "single") { const v = shown ? a[q.id] || "" : ""; r[q.id] = v; r[q.id + "_label"] = lab(labelList(q), v); }
+    if (q.type === "multi") { const v = shown ? a[q.id] || [] : []; r[q.id] = v.join(";"); r[q.id + "_label"] = v.map(c => lab(labelList(q), c)).join("; "); }
+    if (q.type === "grid") for (const row of q.rows) { const v = shown ? a[`${q.id}_${row.code}`] || "" : ""; r[`${q.id}_${row.code}`] = v; r[`${q.id}_${row.code}_label`] = lab(q.cols, v); }
+    if (q.type === "num" || q.type === "zip") r[q.id] = shown && a[q.id] != null ? a[q.id] : "";
+    if (q.other) r[q.id + "_other"] = shown && [].concat(a[q.id] || []).includes(q.other) ? (S.other[q.id] || "").trim() : "";
+    if (q.randomize && S.order[q.id]) r[q.id + "_order"] = S.order[q.id].join(";");
+  }
+  r.flags = computeFlags(status, dur).join(" | ");
+  return r;
+}
+async function finish(status, reason) {
+  if (S.done) return;
+  const btn = $("next-btn"); if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
+  const rec = buildRecord(status, reason);
+  let res = {};
+  if (server) {
+    rec.rid = server.rid || "";
+    try {
+      const r = await fetch(server.api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rec) });
+      if (!r.ok && r.status !== 409) throw new Error(String(r.status));
+      res = await r.json().catch(() => ({}));
+    } catch (e) {
+      if (btn) { btn.disabled = false; btn.textContent = "Try again"; }
+      const e2 = $("err"); if (e2) e2.textContent = "Your answers couldn't be saved. Check your connection and try again.";
+      return;
+    }
+  } else console.log("Preview record (not saved):", rec);
+  S.done = true;
+  showEnd(res.status || status, res.redirect || "");
+}
+function showEnd(status, redirect) {
+  S.end = { status, redirect };
+  const [h, p] = MSG[status] || MSG.terminated;
+  $("survey").replaceChildren(el("div", { class: "endmark" }), el("h1", { text: h }), el("p", { class: "lead", text: p }));
+  if (SHOW_REASON && S.termQ && (status === "terminated" || status === "quality")) $("survey").append(reasonBox(S.termQ));
+  if (redirect) setTimeout(() => { location.href = redirect; }, $("term-reason") ? 8000 : 2000);
+}
+
+header();
+if (server && server.closed) showEnd("overquota", server.redirect || "");
+else renderIntro();
+})();
+</script>
