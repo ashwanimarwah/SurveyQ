@@ -63,6 +63,9 @@ app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
 ONLY_SURVEY = os.environ.get("ONLY_SURVEY", "").strip().lower()
 
 
+OPT_IN_SURVEYS = {"whmv"}   # surveys that can be switched on with <SLUG>_ENABLED=1
+
+
 # DISABLED_SURVEYS=de,gc switches surveys off on this deployment. If <SLUG>_MOVED_TO is set (e.g.
 # DE_MOVED_TO=https://surveyq-de-production.up.railway.app), the survey page redirects there, keeping ?rid=.
 DISABLED_SURVEYS = {s.strip().lower() for s in os.environ.get("DISABLED_SURVEYS", "").split(",") if s.strip()}
@@ -92,6 +95,9 @@ def _only_one_survey():
     allowed = [x.strip() for x in ONLY_SURVEY.split(",") if x.strip()]
     # ALSO_SURVEYS=hvac adds surveys to a single-survey service without changing which one "/" opens.
     allowed += [x.strip() for x in os.environ.get("ALSO_SURVEYS", "").lower().split(",") if x.strip() and x.strip() not in allowed]
+    # <SLUG>_ENABLED=1 (e.g. WHMV_ENABLED=1) does the same for one survey, without editing the lists above.
+    allowed += [k[:-8].lower() for k, v in os.environ.items() if k.endswith("_ENABLED") and v == "1" and k[:-8].lower() in OPT_IN_SURVEYS
+                and k[:-8].lower() not in allowed]
     p = request.path.rstrip("/") or "/"
     from flask import redirect
     if p == "/":
@@ -369,6 +375,13 @@ _HVAC_CELLS = {"reg_northeast": ("Region – Northeast (target 34)", 44), "reg_m
 app.register_blueprint(make_survey(
     slug="hvac", title="HVAC Homeowner Survey", page="hvac.html", default_quota=200,
     cell_caps={k: v[1] for k, v in _HVAC_CELLS.items() if v[1] is not None}, cell_labels={k: v[0] for k, v in _HVAC_CELLS.items()}))
+
+
+# WHMV: US residential HVAC contractors (n=200, 50 per climate type) at /whmv
+_WHMV_CLIMATE = {1: "Not hot + wet", 2: "Not hot + not wet", 3: "Hot + wet", 4: "Hot + not wet"}
+app.register_blueprint(make_survey(
+    slug="whmv", title="Residential Ventilation Research | Contractors (WHMV)", page="whmv.html", default_quota=200,
+    cell_caps={f"climate_{k}": 50 for k in _WHMV_CLIMATE}, cell_labels={f"climate_{k}": f"Climate {k}: {v}" for k, v in _WHMV_CLIMATE.items()}))
 
 
 @app.get("/api/opt/mock")

@@ -1,0 +1,606 @@
+<title>Residential HVAC Contractor Survey</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script id="server-config">window.SURVEY_SERVER = null;</script>
+<style>
+/* Layout: one question per screen in a reading column; grids stack row by row for phones. */
+:root {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --ink: #16191d;
+  --muted: #5b6370;
+  --line: #d9dde3;
+  --accent: #1d5c4a;        /* ledger green */
+  --accent-soft: #e2ebe5;
+  --focus: #d08c1c;
+  --bad: #b23a32;
+  --font-display: "IBM Plex Serif", Georgia, serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151a; --surface: #1b1f26; --ink: #e8ebef; --muted: #9aa3ae; --line: #2f3540;
+    --accent: #8cc7a5; --accent-soft: #1d2e25; --focus: #e8b25a; --bad: #ec7d74; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151a; --surface: #1b1f26; --ink: #e8ebef; --muted: #9aa3ae; --line: #2f3540;
+  --accent: #8cc7a5; --accent-soft: #1d2e25; --focus: #e8b25a; --bad: #ec7d74; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+.wrap { max-width: 720px; margin: 0 auto; }
+header.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 18px 14px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; }
+.brandname { font-family: var(--font-display); font-weight: 600; font-size: 19px; display: block; }
+.lang { display: flex; gap: 2px; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+.lang button { font: 500 13px var(--font-mono); padding: 3px 10px; border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+.banner { font-size: 15px; padding: 10px 14px; border-radius: var(--radius); background: var(--accent-soft); margin-bottom: 20px; }
+.progress { display: grid; gap: 6px; margin-bottom: 26px; }
+.progress .meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+.bar { height: 4px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); transition: width .3s ease; }
+.qhead { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 8px; }
+.qcode { font-family: var(--font-mono); font-weight: 500; font-size: 13px; color: var(--accent); background: var(--accent-soft); padding: 1px 8px; border-radius: 6px; }
+.qtype { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+h1, h2 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4.6vw, 33px); line-height: 1.2; margin: 0 0 14px; }
+h2.qtext { font-size: clamp(20px, 3.5vw, 24px); line-height: 1.32; margin: 0 0 18px; hyphens: auto; }
+.lead { color: var(--muted); max-width: 62ch; margin: 0 0 18px; }
+.hint { color: var(--muted); font-size: 15px; margin: -8px 0 16px; }
+.options { display: grid; gap: 8px; }
+.opt { position: relative; display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; padding: 11px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+.opt:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.opt input[type=radio], .opt input[type=checkbox], .chip input { position: absolute; opacity: 0; pointer-events: none; }
+.opt .key { width: 22px; height: 22px; border: 1.5px solid var(--line); border-radius: 5px; margin-top: 2px; }
+.opt.single .key { border-radius: 50%; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.sel .key { background: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 3px var(--surface); }
+.opt.dis { opacity: .45; }
+.opt:focus-within, .chip:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.other-in { margin-top: 8px; grid-column: 2; }
+input[type=text], input[type=number], textarea { width: 100%; font: 400 17px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+textarea { min-height: 130px; resize: vertical; }
+input[type=text]:focus, input[type=number]:focus, textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--accent); }
+.dk { display: flex; gap: 8px; align-items: center; font-size: 15px; color: var(--muted); cursor: pointer; margin-top: 10px; }
+.counter { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); margin-top: 6px; text-align: right; }
+.grid { display: grid; gap: 14px; }
+.grow { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.grow.done { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.grow .rl { font-weight: 600; margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { position: relative; font-size: 14.5px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; background: var(--bg); line-height: 1.3; }
+.chip.sel { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.err { color: var(--bad); font-size: 15px; margin-top: 12px; min-height: 1.4em; }
+.actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+.btn { font: 600 16px var(--font-body); padding: 10px 22px; border-radius: 999px; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--surface); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn:focus-visible, .lang button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--line); overflow: hidden; margin: 6px 0 22px; }
+.facts div { padding: 12px 16px; background: var(--surface); }
+.facts dt { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 2px 0 0; font-weight: 600; }
+.small { font-size: 14.5px; color: var(--muted); max-width: 62ch; }
+.endmark { width: 44px; height: 4px; background: var(--focus); border-radius: 2px; margin-bottom: 18px; }
+.reason { margin-top: 22px; padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--bad); border-radius: var(--radius); background: var(--surface); display: grid; gap: 6px; max-width: 62ch; }
+.reason .rk { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.reason p { margin: 0; }
+.reason .rl { color: var(--muted); }
+.scale { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; }
+.scale .chip { text-align: center; padding: 10px 0; font-family: var(--font-mono); border-radius: 8px; }
+.ends { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+@media (max-width: 520px) { .scale { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.shortin { max-width: 200px; }
+/* WHMV additions: several questions per screen, ranking, concept hot spot */
+.lead.ink { color: var(--ink); }
+strong.u { text-decoration: underline; text-underline-offset: 3px; }
+.q + .q { margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--line); }
+.q .hint { margin: -10px 0 14px; }
+.q .qerr { margin-top: 6px; min-height: 0; }
+.desc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 28px; }
+.desc p { margin: 0; } .desc p + p { margin-top: 10px; }
+.options.scroll { max-height: 380px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; gap: 4px; }
+.options.scroll .opt { padding: 7px 12px; }
+button.opt { font: inherit; color: inherit; text-align: left; width: 100%; }
+.rankopt { grid-template-columns: 30px 1fr; align-items: center; }
+.rankopt .rk { width: 28px; height: 28px; border: 1.5px solid var(--line); border-radius: 50%; display: grid; place-items: center; font: 600 15px var(--font-body); }
+.rankopt.sel .rk { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.rkl { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.concept { background: #fff; color: #000; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; font: 400 16.5px/1.5 Arial, Helvetica, sans-serif; margin-bottom: 26px; }
+.concept .ce { padding: 3px 0; }
+.concept .ce-t { font-weight: 700; margin-bottom: 10px; }
+.concept .ce-h { font-weight: 700; margin-top: 14px; }
+.concept .ce-b { padding-left: 26px; position: relative; }
+.concept .ce-b::before { content: "•"; position: absolute; left: 8px; }
+.concept.hot { cursor: crosshair; margin-bottom: 8px; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.concept.hot .ce:focus-visible { outline: 2px solid var(--focus); }
+.concept .w { position: relative; }
+.concept .pin { position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: rgba(214, 40, 40, .28); border: 2.5px solid #d62828; pointer-events: none; }
+.hotfoot { min-height: 26px; } .hotfoot .counter { text-align: left; }
+.nonebtn { max-width: 220px; }
+@media (max-width: 520px) { .concept { padding: 16px 14px; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div><span class="eyebrow" id="eyebrow"></span><span class="brandname" id="brandname"></span></div>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+  <main id="survey"></main>
+</div>
+
+<script>
+(() => {
+"use strict";
+/* WHMV contractor survey: US residential HVAC contractors, n=200 (50 per climate type), ~10 min.
+   Programmed from "SURVEY-WHMV-v2.3-12.21.26.docx". Option codes follow the questionnaire.
+   Markup in texts: [[x]] = bold underlined, **x** = bold. */
+const C = s => s.split("|").map((x, i) => ({ code: String(i + 1), label: x }));
+const K = s => s.split("|").map(x => { const i = x.indexOf("="); return { code: x.slice(0, i), label: x.slice(i + 1) }; });
+const NS = { code: "99", label: "Not sure" }, DK = { code: "99", label: "Don't know" }, NONE = { code: "98", label: "None" };
+const SPEEDER_SECONDS = 200;
+
+/* D1b: climate type per state, from the map in the questionnaire */
+const CLIMATE = { 1: "WA OR ID MT WY CO ME VT NH MA CT RI", 2: "AK ND SD NE KS MN IA MO WI IL IN MI OH WV PA NY NJ DE",
+  3: "TX AR LA MS AL TN KY VA MD NC SC GA FL HI", 4: "CA NV UT AZ NM OK" };
+const CLIMATE_LABEL = { 1: "Not hot + wet", 2: "Not hot + not wet", 3: "Hot + wet", 4: "Hot + not wet" };
+const climate = a => Object.keys(CLIMATE).find(k => CLIMATE[k].split(" ").includes(a.d1a)) || "";
+const STATES = K("AL=Alabama|AK=Alaska|AZ=Arizona|AR=Arkansas|CA=California|CO=Colorado|CT=Connecticut|DE=Delaware|FL=Florida|GA=Georgia|HI=Hawaii|ID=Idaho|IL=Illinois|IN=Indiana|IA=Iowa|KS=Kansas|KY=Kentucky|LA=Louisiana|ME=Maine|MD=Maryland|MA=Massachusetts|MI=Michigan|MN=Minnesota|MS=Mississippi|MO=Missouri|MT=Montana|NE=Nebraska|NV=Nevada|NH=New Hampshire|NJ=New Jersey|NM=New Mexico|NY=New York|NC=North Carolina|ND=North Dakota|OH=Ohio|OK=Oklahoma|OR=Oregon|PA=Pennsylvania|RI=Rhode Island|SC=South Carolina|SD=South Dakota|TN=Tennessee|TX=Texas|UT=Utah|VT=Vermont|VA=Virginia|WA=Washington|WV=West Virginia|WI=Wisconsin|WY=Wyoming");
+
+const seller = a => ["1", "2", "3"].includes(a.c3);
+const nonSeller = a => ["4", "5"].includes(a.c3);          // "Never, although I have tried" and "Never, I have not tried"
+const notFrequent = a => ["2", "3", "4", "5"].includes(a.c3);
+
+/* Barrier lists (S9a-c sellers, N3a-c non-sellers) */
+const LIM = (five) => C(`Limited familiarity with available products and solutions|Uncertainty about the benefits WHMV provides|Difficulty identifying which homes would benefit from it|Benefits are not significant enough to justify the cost in most existing homes|${five}|Installation challenges (e.g., exterior penetration, space limitations, additional ductwork)|Uncertainty about potential profitability|Other IAQ upgrades are a bigger priority for our business|Concern about creating IAQ issues by introducing poor outdoor air|Concern about the local climate (cold/hot temperatures and excessive humidity)|Other (please specify)`).concat(NONE, NS);
+const INST = K("11=Adding an exterior penetration|12=Additional installation time or labor|13=Limited space for equipment (e.g., attic, mechanical closet, etc.)|14=Technical complexity of installation|15=Other (please specify)").concat(NONE, NS);
+const HOME = (six) => K(`21=Homeowners rarely ask for or about it|22=Homeowners don't recognize a need to improve the air quality in their homes|23=Homeowners don't see enough of a benefit over simply opening a window|24=Difficulty demonstrating that a home has a ventilation or indoor air quality issue|25=Difficulty explaining benefits to homeowners|26=${six}|27=Other (please specify)`).concat(NONE, NS);
+/* Ranking list. Codes 11 is used in both the a- and b-lists, so rank codes carry the question: a11, b11, c21 … */
+function barriers(p, a) {
+  const pick = (x) => (a[p + x] || []).filter(c => c !== "98" && c !== "99");
+  const A = pick("a"), B = pick("b"), D = pick("c");
+  const src = [["a", A.filter(c => !(c === "6" && B.length))], ["b", B], ["c", D]];
+  return src.flatMap(([x, codes]) => codes.map(c => {
+    const q = byId[p + x], o = q.options.find(z => z.code === c);
+    return { code: x + c, label: c === q.other ? `Other: ${(S.other[q.id] || "").trim()}` : o.label };
+  }));
+}
+
+const BEN = "Less stuffy / stale, improves freshness|Less odor|Cleaner indoor air|Lower CO₂ levels|Reduced VOCs|Brings in fresh air without having to open windows|Other (please specify)";
+const ALL = "Select all that apply.", UP3 = "Select up to three.";
+const RANKTXT = "Of the challenges you identified, which represent the biggest barriers to selling WHMV to more homeowners?";
+const RANKHINT = "Rank up to three challenges, with 1 being the most significant barrier. If only one or two stand out, you do not need to rank three.";
+const one = (section, q, extra) => ({ section, qs: [q], ...extra });
+const SCR = "Your work", CUR = "Current practices", VEN = "Ventilation in existing homes", CON = "A concept", WR = "Wrap-up", PRO = "About you";
+
+const PAGES = [
+  one(SCR, { id: "d1a", type: "single", scroll: true, text: "In which state do you personally do most of your residential HVAC service and replacement work?", options: STATES }),
+  { section: SCR, qs: [
+    { id: "sc1", type: "single", text: "Is [[more]] of the HVAC work you do:", options: C("Residential|Commercial|Other"),
+      terminate: a => a.sc1 !== "1" ? "Sc1: not mostly residential" : null, req: "This survey is for contractors who do mostly residential work." },
+    { id: "sc2", type: "single", text: "Do you work [[more]] often on:", options: C("Existing homes|New builds|About equal"),
+      terminate: a => a.sc2 === "2" ? "Sc2: mostly new builds" : null, req: "This survey is for contractors who work on existing homes at least as often as new builds." },
+    { id: "sc3", type: "single", text: "Do you work [[more]] often on:", options: C("Single family detached homes|Condos or multi-family homes|About equal") },
+    { id: "sc4", type: "single", text: "Which of the following best describes your role in recommending or selling HVAC equipment and add-ons to homeowners?", hint: "Select one.",
+      options: C("I routinely make recommendations to homeowners|I occasionally make recommendations to homeowners|I almost never make recommendations to homeowners"),
+      terminate: a => a.sc4 === "3" ? "Sc4: almost never makes recommendations" : null, req: "This survey is for contractors who make recommendations to homeowners." } ] },
+  one(SCR, { id: "sc5", type: "single", text: "How often do you offer [[indoor air quality]] (IAQ) add-ons for residential service and replacement work?", options: C("Frequently|Sometimes|Rarely|Never") }),
+
+  one(CUR, { id: "c1", type: "open", text: "When you hear \"[[whole-house mechanical ventilation]] for [[residential service and replacement]],\" what comes to mind first?" }, { quotaCheck: true }),
+  { section: CUR, describe: true, qs: [
+    { id: "c2a", type: "single", text: "For existing homes, how appealing is offering WHMV (whole-house mechanical ventilation)?", options: C("Very appealing|Somewhat appealing|Not very appealing|Not at all appealing").concat(NS) },
+    { id: "c2b", type: "open", text: "What makes you feel that way?" },
+    { id: "c3", type: "single", text: "For [[existing homes]], how often have you successfully sold WHMV?", options: C("Frequently|Sometimes|Rarely|Never, although I have tried|Never, I have not tried to sell WHMV before") } ] },
+
+  /* ---------- Sellers (C3 = 1-3) ---------- */
+  ...[
+    { id: "s1", type: "open", text: "What made you [[start]] offering WHMV for **existing homes** (not just new builds)?" },
+    { id: "s2", type: "single", text: "For existing homes, roughly how often does the suggestion of WHMV result in a sale?", options: C("Less than 25% of the time|25-49% of the time|50-74% of the time|75-100% of the time").concat(NS) },
+    { id: "s3", type: "multi", max: 3, hint: UP3, text: "From a business perspective, for existing homes, what [[motivates you to offer]] WHMV?", randomize: true, anchor: ["7", "99"], other: "7", exclusive: ["99"],
+      options: C("Increases ticket price per job|It's a profitable add-on|Improve customers health & comfort with better IAQ|Adds a consumable sale (filter)|Helps us stand out from other HVAC contractors|Strengthens reputation as quality contractor|Other (please specify)").concat(NS) },
+    { id: "s4", type: "single", text: "Compared to other IAQ upgrades for existing homes, is WHMV a more or less profitable add-on?", options: C("A more profitable add-on|A less profitable add-on|About the same as other IAQ add-ons").concat(DK) },
+    { id: "s5", type: "multi", max: 3, hint: UP3, text: "For existing homes, what usually [[triggers you to suggest]] WHMV to the homeowner?", randomize: true, anchor: ["9", "99"], other: "9", exclusive: ["99"],
+      options: C("Rooms feel stuffy or stale|Lingering odors|Condensation on windows|Recent retrofits - new windows, doors or insulation installed|IAQ monitor shows elevated carbon dioxide (CO₂)|IAQ monitor shows elevated volatile organic compounds (VOCs)|Always include with new HVAC equipment|Customer asks|Other (please specify)").concat(NS) },
+    { id: "s6", type: "open", show: a => a.c3 === "1", text: "How do you explain to homeowners the need for ventilation in their home and the benefits of whole house mechanical solutions?" },
+    { id: "s7", type: "multi", max: 3, hint: UP3, text: "Which benefits have been most effective in [[persuading homeowners]] to add WHMV to their existing homes?", randomize: true, anchor: ["7", "99"], other: "7", exclusive: ["99"], options: C(BEN).concat(NS) },
+    { id: "s8", type: "open", show: a => a.c3 === "3", text: "For existing homes, what are the main reasons you sell little or no WHMV?" },
+    { id: "s9a", type: "multi", hint: ALL, text: "For existing homes, which of the following, if any, [[limit how often you recommend]] WHMV?", randomize: true, anchor: ["11", "98", "99"], other: "11", exclusive: ["98", "99"], options: LIM("Less profitable than other IAQ upgrades") },
+    { id: "s9b", type: "multi", hint: ALL, text: "Which of the following [[installation challenges]] limit how often you recommend WHMV for existing homes?", randomize: true, anchor: ["15", "98", "99"], other: "15", exclusive: ["98", "99"], options: INST },
+    { id: "s9c", type: "multi", hint: ALL, text: "Thinking about your experience selling WHMV for existing homes, which of the following, if any, [[make it difficult]] to sell it to more homeowners?", randomize: true, anchor: ["27", "98", "99"], other: "27", exclusive: ["98", "99"], options: HOME("Homeowners are unwilling to pay what it costs") },
+    { id: "s9d", type: "rank", from: "s9", max: 3, hint: RANKHINT, text: RANKTXT, show: a => barriers("s9", a).length > 1 },
+    { id: "s10", type: "multi", hint: ALL, text: "For existing homes, what WHMV [[product/s]] do you usually offer?", other: "4",
+      options: C("A damper that opens and introduces air with the central HVAC fan (CFIS system)|A powered fresh air ventilator that introduces positive airflow (supply ventilation)|A recovery solution with supply and exhaust (ERV or HRV)|Other (specify)") },
+    { id: "s11a", type: "single", hint: "Select one.", text: "What [[brand]] of WHMV products do you prefer for existing homes?", randomize: true, anchor: ["9", "10", "99"],
+      options: C("Aprilaire|Broan-NuTone|Carrier|Greenheck|Honeywell Home|Panasonic|RenewAire|Zehnder|Other|No brand preference").concat(NS) },
+    { id: "s11b", type: "open", show: a => +a.s11a >= 1 && +a.s11a <= 8, text: "Why do you prefer that brand?" },
+  ].map(q => one(VEN, q, { show: seller })),
+
+  /* ---------- Non-sellers (C3 = 4-5) ---------- */
+  ...[
+    { id: "n1", type: "open", text: "For existing homes, what are the main reasons you sell little or no WHMV?" },
+    { id: "n2", type: "single", text: "Compared to other IAQ upgrades for existing homes, do you expect WHMV to be a more or less profitable add-on?", options: C("A more profitable add-on|A less profitable add-on|About the same as other IAQ add-ons").concat(DK) },
+    { id: "n3a", type: "multi", hint: ALL, text: "For existing homes, which of the following, if any, [[limit your willingness or ability to recommend]] WHMV?", randomize: true, anchor: ["11", "98", "99"], other: "11", exclusive: ["98", "99"], options: LIM("Concerns that it is less profitable than other IAQ upgrades") },
+    { id: "n3b", type: "multi", hint: ALL, text: "Which of the following [[installation challenges]] make you less inclined to recommend WHMV for existing homes?", randomize: true, anchor: ["15", "98", "99"], other: "15", exclusive: ["98", "99"], options: INST },
+    { id: "n3c", type: "multi", hint: ALL, text: "Thinking about the homeowners you work with, which of the following, if any, do you see as [[barriers to selling]] WHMV for existing homes?", randomize: true, anchor: ["27", "98", "99"], other: "27", exclusive: ["98", "99"], options: HOME("Concerns about homeowners' willingness to pay what it costs") },
+    { id: "n3d", type: "rank", from: "n3", max: 3, hint: RANKHINT, text: RANKTXT, show: a => barriers("n3", a).length > 1 },
+  ].map(q => one(VEN, q, { show: nonSeller })),
+
+  /* ---------- Concept hot spot (everyone) ---------- */
+  { section: CON, concept: true, lead: "Next please read the following concept for selling WHMV solutions for existing homes.", qs: [] },
+  one(CON, { id: "co1", type: "hot", max: 5, text: "Please click on the parts of the concept you found [[most compelling]].", hint: "You may click on up to 5 spots. If nothing was compelling, click none below." }),
+  one(CON, { id: "co2", type: "hot", max: 30, text: "Was there anything that you [[did not believe]] about the concept?", hint: "If so, please click on anything you did not believe or found hard to believe. If not, click none below." }),
+  one(CON, { id: "co3", type: "hot", max: 30, text: "Was any of this [[new information]]?", hint: "If so, please click on anything you were not aware of before this survey. If not, click none below." }),
+  { section: CON, concept: true, show: notFrequent, qs: [
+    { id: "co4a", type: "single", text: "Based on what you've just read, how likely are you to start or increase recommending WHMV as an IAQ add-on?", options: C("Very likely|Somewhat likely|Not very likely|Not at all likely").concat(NS) },
+    { id: "co4b", type: "open", text: "What makes you feel that way?" } ] },
+
+  one(VEN, { id: "n4", type: "multi", max: 3, hint: UP3, text: "Which of the following benefits, if any, do you think would be [[most persuasive]] in getting homeowners to purchase WHMV for their existing homes?",
+    randomize: true, anchor: ["7", "8", "99"], other: "7", exclusive: ["8", "99"], options: C(BEN + "|Nothing would").concat(NS) }, { show: nonSeller }),
+  one(VEN, { id: "n5", type: "multi", max: 3, hint: UP3, text: "What, if anything, would [[most motivate]] you to offer WHMV to homeowners?",
+    randomize: true, anchor: ["7", "8", "99"], other: "7", exclusive: ["8", "99"],
+    options: C("Increases ticket price per job|Higher gross profit per system replacement|Makes customers happy to have improved air quality|Adds a consumable sale (filter)|Helps us stand out from other HVAC contractors|Strengthens reputation as quality contractor|Other (please specify)|Nothing would").concat(NS) }, { show: nonSeller }),
+
+  /* ---------- Wrap-up (everyone) ---------- */
+  ...[
+    { id: "w1", type: "open", text: "What, if anything, could a manufacturer do to [[help you sell]] WHMV to more homeowners?" },
+    { id: "w2", type: "multi", max: 3, hint: UP3, text: "What, if anything, would be [[most helpful]] in getting your company to include WHMV in more quotes for existing homes?", randomize: true, anchor: ["9", "10", "99"], other: "9", exclusive: ["10", "99"],
+      options: C("A checklist for identifying homes that could benefit from whole-house ventilation|A practical way to measure or show the homeowner the indoor air quality issue|Independent evidence on what whole-house ventilation can improve (CDC, ASHRAE, etc.)|A simple handout or visual that explains the benefits|Guidance on estimating installation labor and preparing a quote|Installation training or technical support|An example showing typical job costs and potential profit|Sales training on how to start the conversation and respond to homeowner objections|Other (please specify)|None").concat(NS) },
+    { id: "w3", type: "single", text: "Where do you most often find the central HVAC equipment in the existing homes you work on?", other: "7", options: C("Unfinished basement|Finished basement|Attic|Crawl space|Mechanical or utility closet|Garage|Other (please specify)|Varies, no single location is most common").concat(NS) },
+    { id: "w4", type: "multi", hint: ALL, text: "Would any of the following products make selling WHMV for existing homes more appealing to you?", other: "4", exclusive: ["5", "99"],
+      options: C("Solution for small spaces like attics and mechanical closets|Solution that doesn't require a [[new]] exterior penetration|A unit that is mounted in the window|Other (please specify)|None").concat(DK) },
+    { id: "w5", type: "multi", hint: ALL, text: "In the last 12 months, what IAQ upgrades have you sold on jobs in existing homes?", randomize: true, anchor: ["7", "98"], other: "7", exclusive: ["98"],
+      options: C("Humidifiers|Dehumidifiers|Higher-efficiency air filters|Whole house air cleaners|UV lights or UV air treatment|Radon mitigation systems|Other (please specify)").concat({ code: "98", label: "None of these" }) },
+    { id: "w6", type: "single", text: "How often are you [[seeing IAQ monitors]] in existing homes?", options: C("Often|Sometimes|Rarely|Almost never").concat(NS) },
+    { id: "w7", type: "single", text: "How often do homeowners [[ask you]] about something their IAQ monitor is showing?", options: C("Often|Sometimes|Rarely|Never").concat(NS) },
+  ].map(q => one(WR, q)),
+  one(PRO, { id: "d2", type: "single", text: "Which best describes your primary job?", options: C("Owner or general manager|Service or installation manager|Comfort advisor, sales representative or service writer|Installer|Service technician|Other") }),
+  one(PRO, { id: "d3", type: "single", text: "How long have you worked as an HVAC contractor?", options: C("Less than 5 years|5-10 years|Over 10 years") }),
+  one(PRO, { id: "d4", type: "multi", hint: ALL, text: "For residential service and replacement, which of the following are you typically involved in?", exclusive: ["4"],
+    options: C("Recommending IAQ upgrades to homeowners|Preparing quotes that include IAQ upgrades|Installing or servicing IAQ upgrades|None of these") }),
+];
+const QUESTIONS = PAGES.flatMap(p => p.qs.map(q => Object.assign(q, { page: p })));
+const byId = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
+
+/* Concept, set as text so it stays readable and clickable on phones. [kind, wording, short label for the data] */
+const CONCEPT = [
+  ["t", "“WHOLE-HOUSE MECHANICAL VENTILATION”", "Title"],
+  ["p", "Fresh outdoor air that is filtered and conditioned to deliver maximum health and comfort without the drawbacks of opening a window.", "Fresh outdoor air, filtered and conditioned"],
+  ["b", "The average home has indoor air that is 10 times as polluted as outdoor air.", "Indoor air 10 times as polluted"],
+  ["b", "Health and government organizations recommend whole-house ventilation as the primary solution for improved indoor air quality.", "Health and government orgs recommend"],
+  ["b", "WHMV provides better health and comfort for families by reducing concentrations of harmful contaminants that are found in all homes.", "Better health and comfort for families"],
+  ["h", "Health Benefits", "Heading: Health Benefits"],
+  ["b", "Dilutes indoor VOCs that come from furnishings, cleaning products, building materials and household activities.", "Dilutes indoor VOCs"],
+  ["b", "Reduces indoor carbon dioxide levels (CO₂), a primary indicator of poor air exchange.", "Reduces CO2 levels"],
+  ["b", "Removes indoor-generated pollutants and contaminants that impact health and comfort.", "Removes pollutants and contaminants"],
+  ["h", "Comfort Benefits", "Heading: Comfort Benefits"],
+  ["b", "Removes lingering odors from cooking, cleaning and bathroom use.", "Removes lingering odors"],
+  ["b", "Manages humidity issues in tightly constructed or retrofitted homes.", "Manages humidity issues"],
+  ["b", "Provides fresh air without opening windows, avoiding security, allergy and noise issues.", "Fresh air without opening windows"],
+  ["h", "Contractor Benefits", "Heading: Contractor Benefits"],
+  ["b", "Higher average ticket", "Higher average ticket"],
+  ["b", "Higher gross profit per system replacement", "Higher gross profit"],
+  ["b", "Differentiation from competitors", "Differentiation from competitors"],
+  ["b", "Simple homeowner value proposition", "Simple homeowner value proposition"],
+];
+const DESCRIPTION = ["Whole-House Mechanical Ventilation (WHMV) is the intentional introduction of outdoor air into a home, and/or removal of indoor air, using mechanical equipment to provide continuous or intermittent ventilation. The goal is to improve indoor air quality by diluting and removing indoor pollutants, excess moisture, and odors.",
+  "For this survey, [[it is not]] natural ventilation (opening a window), or spot ventilation (bath fans or range hoods)."];
+
+const TYPE_LABEL = { single: "Select one", multi: ALL, open: "Type your answer" };
+const UI = { eyebrow: "Online survey", name: "Residential HVAC Contractor Survey", title: "Thank you for participating.",
+  lead: "This survey is about your [[residential service and replacement work]]. It should take about 10 minutes. Please answer based on your own work experience.",
+  preview: "Preview: answers are not saved." };
+const MSG = {
+  complete: ["Thank you for sharing your experience today.", "Your answers have been recorded."],
+  terminated: ["Thank you for your interest", "Unfortunately, based on your answers you don't qualify for this survey. Thank you for your time."],
+  quality: ["Thank you", "Unfortunately we can't accept this response. Thank you for your time."],
+  overquota: ["Thank you for your interest", "We have already received all the responses we need from people like you. Thank you for your time."],
+};
+
+/* ================= Engine ================= */
+const S = { a: {}, other: {}, idx: -1, startedAt: null, done: false, order: {}, termQ: null, quotaOk: "" };
+const server = window.SURVEY_SERVER;
+const SHOW_REASON = !server || server.showReason !== false;
+const $ = id => document.getElementById(id);
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null) n.append(c);
+  return n;
+};
+const plain = s => s.replace(/\[\[|\]\]|\*\*/g, "");
+const fmt = s => s.split(/(\[\[.*?\]\]|\*\*.*?\*\*)/).filter(Boolean).map(x =>
+  x.startsWith("[[") ? el("strong", { class: "u", text: x.slice(2, -2) }) : x.startsWith("**") ? el("strong", { text: x.slice(2, -2) }) : document.createTextNode(x));
+const pageOn = p => (!p.show || p.show(S.a)) && (!p.qs.length || p.qs.some(q => !q.show || q.show(S.a)));
+const visible = q => pageOn(q.page) && (!q.show || q.show(S.a));
+const shuffle = arr => { const x = arr.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
+function ordered(q) {
+  if (!q.randomize) return q.options;
+  if (!S.order[q.id]) {
+    const an = q.anchor || [];
+    S.order[q.id] = [...shuffle(q.options.filter(o => !an.includes(o.code))), ...q.options.filter(o => an.includes(o.code))].map(o => o.code);
+  }
+  return S.order[q.id].map(c => q.options.find(o => o.code === c));
+}
+const ranked = q => { const ok = barriers(q.from, S.a).map(o => o.code); return (S.a[q.id] || []).filter(c => ok.includes(c)); };
+
+function renderIntro() {
+  S.idx = -1;
+  $("survey").replaceChildren(el("h1", { text: UI.title }), el("p", { class: "lead ink" }, fmt(UI.lead)),
+    el("div", { class: "actions" }, el("span"), el("button", { class: "btn", type: "button", id: "start-btn", text: "Start survey", onclick: () => { S.startedAt = S.startedAt || new Date(); go(0, 1); } })));
+}
+function go(i, dir) {
+  while (i >= 0 && i < PAGES.length && !pageOn(PAGES[i])) i += dir;
+  if (i < 0) { renderIntro(); return; }
+  if (i >= PAGES.length) { finish("complete", ""); return; }
+  S.idx = i; renderPage(); window.scrollTo({ top: 0 });
+}
+const RENDER = { single: renderOptions, multi: renderOptions, open: renderOpen, rank: renderRank, hot: renderHot };
+function renderPage() {
+  const p = PAGES[S.idx], pct = Math.round((S.idx / PAGES.length) * 100);
+  const err = el("div", { class: "err", id: "err", role: "alert" });
+  const blocks = p.qs.filter(q => !q.show || q.show(S.a)).map(q => el("section", { class: "q", id: "q-" + q.id },
+    el("div", { class: "qhead" }, el("span", { class: "qcode", text: q.id.toUpperCase() })),
+    el("h2", { class: "qtext", id: "t-" + q.id }, fmt(q.text)),
+    el("p", { class: "hint", text: q.hint || TYPE_LABEL[q.type] }),
+    RENDER[q.type](q, err), el("div", { class: "err qerr", id: "e-" + q.id })));
+  $("survey").replaceChildren(
+    el("div", { class: "progress" }, el("div", { class: "meta" }, el("span", { text: p.section }), el("span", { text: pct + "%" })), el("div", { class: "bar" }, el("i", { style: `width:${pct}%` }))),
+    ...(p.describe ? [el("div", { class: "desc" }, DESCRIPTION.map(t => el("p", {}, fmt(t))))] : []),
+    ...(p.lead ? [el("h2", { class: "qtext", text: p.lead })] : []),
+    ...(p.concept ? [conceptBox()] : []),
+    ...blocks, err,
+    el("div", { class: "actions" },
+      el("button", { class: "btn ghost", type: "button", text: "Back", onclick: () => go(S.idx - 1, -1) }),
+      el("button", { class: "btn", type: "button", id: "next-btn", text: "Next", onclick: () => advance(err) })));
+}
+const clearErr = (q, err) => { err.textContent = ""; const e = $("e-" + q.id); if (e) e.textContent = ""; };
+function renderOptions(q, err) {
+  const multi = q.type === "multi";
+  const box = el("div", { class: "options" + (q.scroll ? " scroll" : ""), role: multi ? "group" : "radiogroup", "aria-labelledby": "t-" + q.id });
+  const cur = () => S.a[q.id] || (multi ? [] : null);
+  const paint = () => {
+    const v = cur();
+    box.querySelectorAll(".opt").forEach(row => {
+      const on = multi ? v.includes(row.dataset.code) : v === row.dataset.code;
+      row.classList.toggle("sel", on); row.querySelector("input").checked = on;
+      row.classList.toggle("dis", !!(multi && q.max && v.length >= q.max && !on && !(q.exclusive || []).includes(row.dataset.code)));
+      const o = row.querySelector(".other-in"); if (o) o.hidden = !on;
+    });
+  };
+  for (const o of ordered(q)) {
+    const input = el("input", { type: multi ? "checkbox" : "radio", name: q.id, id: `${q.id}-${o.code}`, value: o.code });
+    const label = el("label", { class: `opt ${multi ? "multi" : "single"}`, for: input.id, "data-code": o.code }, input, el("span", { class: "key" }), el("span", {}, fmt(o.label)));
+    if (q.other === o.code) {
+      const tx = el("input", { type: "text", class: "other-in", id: `${q.id}-other`, maxlength: "200", placeholder: "Please specify", "aria-label": "Please specify", value: S.other[q.id] || "" });
+      tx.addEventListener("input", () => { S.other[q.id] = tx.value; clearErr(q, err); });
+      tx.addEventListener("click", e => e.preventDefault());
+      label.append(el("span"), tx);
+    }
+    input.addEventListener("change", () => {
+      clearErr(q, err);
+      if (!multi) S.a[q.id] = o.code;
+      else {
+        const ex = q.exclusive || [];
+        let v = cur().slice();
+        if (!input.checked) v = v.filter(c => c !== o.code);
+        else if (ex.includes(o.code)) v = [o.code];
+        else {
+          v = v.filter(c => !ex.includes(c));
+          if (q.max && v.length >= q.max) { paint(); $("e-" + q.id).textContent = `You can select up to ${q.max}.`; return; }
+          v.push(o.code);
+        }
+        S.a[q.id] = v;
+      }
+      paint();
+      if (q.other === o.code && input.checked) $(`${q.id}-other`).focus();
+    });
+    box.append(label);
+  }
+  paint();
+  return box;
+}
+function renderOpen(q, err) {
+  const t = el("textarea", { id: `${q.id}-open`, maxlength: "1000", "aria-labelledby": "t-" + q.id });
+  t.value = S.a[q.id] || "";
+  t.addEventListener("input", () => { S.a[q.id] = t.value; clearErr(q, err); });
+  return t;
+}
+function renderRank(q, err) {
+  const box = el("div", { class: "options", role: "group", "aria-labelledby": "t-" + q.id });
+  S.a[q.id] = ranked(q);
+  const paint = () => box.querySelectorAll(".opt").forEach(b => {
+    const i = S.a[q.id].indexOf(b.dataset.code);
+    b.classList.toggle("sel", i >= 0); b.classList.toggle("dis", i < 0 && S.a[q.id].length >= q.max);
+    b.setAttribute("aria-pressed", String(i >= 0)); b.querySelector(".rk").textContent = i >= 0 ? i + 1 : "";
+  });
+  for (const o of barriers(q.from, S.a))
+    box.append(el("button", { type: "button", class: "opt rankopt", "data-code": o.code, onclick: () => {
+      clearErr(q, err);
+      const v = S.a[q.id];
+      if (v.includes(o.code)) S.a[q.id] = v.filter(c => c !== o.code);
+      else if (v.length >= q.max) $("e-" + q.id).textContent = `You can rank up to ${q.max}. Tap a ranked item to remove it.`;
+      else S.a[q.id] = [...v, o.code];
+      paint();
+    } }, el("span", { class: "rk" }), el("span", { text: o.label })));
+  paint();
+  return box;
+}
+
+/* ---- concept + hot spot ---- */
+function conceptBox() {
+  const box = el("div", { class: "concept" });
+  CONCEPT.forEach(([kind, text], i) => {
+    const words = text.split(" ").flatMap((w, j) => [j ? " " : null, el("span", { class: "w", "data-w": j + 1, text: w })]);
+    box.append(el("div", { class: "ce ce-" + kind, "data-el": i + 1 }, el("span", { class: "tx" }, words)));
+  });
+  return box;
+}
+function renderHot(q, err) {
+  const st = S.a[q.id] = S.a[q.id] || { none: false, spots: [] };
+  const box = conceptBox(); box.classList.add("hot");
+  const status = el("span", { class: "counter", "aria-live": "polite" });
+  const none = el("button", { type: "button", class: "opt nonebtn", id: q.id + "-none", onclick: () => { st.none = !st.none; if (st.none) st.spots = []; clearErr(q, err); paint(); } }, el("span", { class: "key" }), el("span", { text: "None" }));
+  const paint = () => {
+    box.querySelectorAll(".pin").forEach(n => n.remove());
+    st.spots.forEach(s => box.querySelector(`[data-el="${s.e}"] [data-w="${s.w}"]`).append(el("i", { class: "pin" })));
+    box.querySelectorAll(".ce").forEach(c => c.setAttribute("aria-pressed", String(st.spots.some(s => String(s.e) === c.dataset.el))));
+    none.classList.toggle("sel", st.none); none.setAttribute("aria-pressed", String(st.none));
+    const n = st.spots.length;
+    status.textContent = n ? `${n}${q.max <= 5 ? " of " + q.max : ""} spot${n === 1 && q.max > 5 ? "" : "s"} marked. Click a mark again to remove it.` : "";
+  };
+  const mark = (w, x, y) => {
+    clearErr(q, err);
+    const e = +w.closest(".ce").dataset.el, wi = +w.dataset.w;
+    const i = st.spots.findIndex(s => s.e === e && s.w === wi);
+    if (i >= 0) st.spots.splice(i, 1);
+    else if (st.spots.length >= q.max) { $("e-" + q.id).textContent = `You can mark up to ${q.max} spots. Click a mark again to remove it.`; return; }
+    else {
+      const b = box.getBoundingClientRect(), r = w.getBoundingClientRect();
+      const px = x == null ? r.left + r.width / 2 : x, py = y == null ? r.top + r.height / 2 : y;
+      st.none = false;
+      st.spots.push({ e, w: wi, x: Math.round((px - b.left) / b.width * 100), y: Math.round((py - b.top) / b.height * 100) });
+    }
+    paint();
+  };
+  box.addEventListener("click", ev => {
+    let w = ev.target.closest(".w");
+    if (!w) {   // clicked between words or beside a line: take the nearest word within reach
+      let best = 30;
+      box.querySelectorAll(".w").forEach(c => { const r = c.getBoundingClientRect();
+        const d = Math.hypot(Math.max(r.left - ev.clientX, 0, ev.clientX - r.right), Math.max(r.top - ev.clientY, 0, ev.clientY - r.bottom)); if (d < best) { best = d; w = c; } });
+    }
+    if (w) mark(w, ev.clientX, ev.clientY);
+  });
+  box.querySelectorAll(".ce").forEach(c => { c.tabIndex = 0; c.setAttribute("role", "button");
+    c.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); mark(c.querySelector(".w")); } }); });
+  paint();
+  return el("div", {}, box, el("div", { class: "hotfoot" }, status), none);
+}
+
+function validate(q) {
+  const v = S.a[q.id], spec = "Please specify your answer in the text box.", noText = !(S.other[q.id] || "").trim();
+  if (q.type === "single") { if (!v) return "Please select an answer."; if (q.other === v && noText) return spec; }
+  if (q.type === "multi") { if (!(v || []).length) return "Please select at least one answer."; if (q.other && v.includes(q.other) && noText) return spec; }
+  if (q.type === "open" && (v || "").trim().length < 2) return "Please type an answer.";
+  if (q.type === "rank" && !ranked(q).length) return "Please rank at least one challenge.";
+  if (q.type === "hot" && !(v.none || v.spots.length)) return "Please click on at least one spot, or click None.";
+  return "";
+}
+const quotaCells = a => climate(a) ? ["climate_" + climate(a)] : [];
+async function advance(err) {
+  const qs = PAGES[S.idx].qs.filter(visible);
+  let first = null;
+  for (const q of qs) { const m = validate(q); $("e-" + q.id).textContent = m; if (m && !first) first = q; }
+  if (first) { if (qs.length > 1) { err.textContent = "Please answer every question on this page."; $("q-" + first.id).scrollIntoView({ block: "start" }); } return; }
+  for (const q of qs) { const reason = q.terminate && q.terminate(S.a); if (reason) { S.termQ = q; finish("terminated", reason); return; } }
+  let n = S.idx + 1; while (n < PAGES.length && !pageOn(PAGES[n])) n++;
+  // Quota check once the screener is done; repeated if the respondent went back and changed the state.
+  if (n < PAGES.length && PAGES[n].quotaCheck && S.quotaOk !== S.a.d1a && server) {
+    const btn = $("next-btn"); btn.disabled = true; btn.textContent = "Please wait…";
+    try {
+      const resp = await fetch(server.api.replace("/responses", "/quota"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cells: quotaCells(S.a) }) });
+      if (!resp.ok) throw new Error(String(resp.status));
+      const r = await resp.json();
+      if (r.quotaFull || (r.full || []).length) { finish("overquota", "Quota full: " + (r.quotaFull ? "total" : r.full.join(", "))); return; }
+      S.quotaOk = S.a.d1a;
+    } catch (e) { btn.disabled = false; btn.textContent = "Next"; err.textContent = "We couldn't continue. Please check your connection and try again."; return; }
+  }
+  go(S.idx + 1, 1);
+}
+
+/* ================= Record ================= */
+const lab = (list, code) => { const o = (list || []).find(x => x.code === code); return o ? plain(o.label) : ""; };
+function reasonBox(q) {
+  return el("div", { class: "reason", id: "term-reason" },
+    el("div", { class: "rkl", text: "Why the survey ended" }),
+    el("p", {}, el("b", { text: q.id.toUpperCase() + " " }), document.createTextNode(plain(q.text))),
+    el("p", {}, el("span", { class: "rl", text: "Your answer: " }), document.createTextNode(lab(q.options, S.a[q.id]))),
+    el("p", {}, el("span", { class: "rl", text: "Requirement: " }), document.createTextNode(q.req)));
+}
+function computeFlags(status, dur) {
+  if (status !== "complete") return [];
+  const f = [], seen = {};
+  if (dur < SPEEDER_SECONDS) f.push(`Speeder: ${dur}s`);
+  for (const q of QUESTIONS.filter(x => x.type === "open" && visible(x))) {
+    const t = (S.a[q.id] || "").trim().toLowerCase(), Q = q.id.toUpperCase();
+    if (t.length < 3 || !/[aeiouy]/.test(t) || /(.)\1{4,}/.test(t) || /asdf|qwer|hjkl/.test(t)) f.push(`Low-quality ${Q}`);
+    if (t.length > 14 && seen[t]) f.push(`${Q} same as ${seen[t]}`); else seen[t] = Q;
+  }
+  return f;
+}
+function buildRecord(status, reason) {
+  const now = new Date(), a = S.a, dur = Math.round((now - (S.startedAt || now)) / 1000);
+  // Every column is written for every record: the server takes the CSV header from the first record it receives.
+  const r = { status, terminate_reason: reason, flags: "", started_at: (S.startedAt || now).toISOString(), completed_at: now.toISOString(), duration_sec: dur, lang: "en",
+    quota_cells: quotaCells(a).join(";"), d1b: climate(a), d1b_label: CLIMATE_LABEL[climate(a)] || "",
+    hsegment: seller(a) ? 1 : nonSeller(a) ? 2 : "", hsegment_label: seller(a) ? "Seller" : nonSeller(a) ? "Non-seller" : "" };
+  for (const q of QUESTIONS) {
+    const shown = visible(q);
+    if (q.type === "single") { const v = shown ? a[q.id] || "" : ""; r[q.id] = v; r[q.id + "_label"] = lab(q.options, v); }
+    if (q.type === "multi") { const v = shown ? a[q.id] || [] : []; r[q.id] = v.join(";"); r[q.id + "_label"] = v.map(c => lab(q.options, c)).join("; "); }
+    if (q.type === "open") r[q.id] = shown ? (a[q.id] || "").trim() : "";
+    if (q.type === "rank") {
+      const reached = pageOnSegment(q) && (a[q.from + "c"] || []).length, list = reached ? barriers(q.from, a) : [];
+      const v = !reached ? [] : list.length === 0 ? ["98"] : list.length === 1 ? [list[0].code] : ranked(q);
+      for (let i = 0; i < 3; i++) { r[`${q.id}_rank${i + 1}`] = v[i] || ""; r[`${q.id}_rank${i + 1}_label`] = v[i] === "98" ? "None" : lab(list, v[i]); }
+      r[q.id + "_auto"] = reached ? (list.length < 2 ? 1 : 0) : "";
+    }
+    if (q.type === "hot") {
+      const h = shown && a[q.id] && (a[q.id].none || a[q.id].spots.length) ? a[q.id] : null;
+      const els = h ? [...new Set(h.spots.map(s => s.e))].sort((x, y) => x - y) : [];
+      r[q.id] = h ? (h.none ? "98" : els.join(";")) : "";
+      r[q.id + "_label"] = h ? (h.none ? "None" : els.map(e => CONCEPT[e - 1][2]).join("; ")) : "";
+      r[q.id + "_spots"] = h ? h.spots.map(s => `e${s.e} ${CONCEPT[s.e - 1][1].split(" ")[s.w - 1].replace(/[;,.“”()]/g, "")} (${s.x},${s.y})`).join("; ") : "";
+      CONCEPT.forEach((_, i) => { r[`${q.id}_e${i + 1}`] = h ? h.spots.filter(s => s.e === i + 1).length : ""; });
+    }
+    if (q.other) r[q.id + "_other"] = shown && [].concat(a[q.id] || []).includes(q.other) ? (S.other[q.id] || "").trim() : "";
+    if (q.randomize) r[q.id + "_order"] = shown ? (S.order[q.id] || []).join(";") : "";
+  }
+  r.flags = computeFlags(status, dur).join(" | ");
+  return r;
+}
+const pageOnSegment = q => !q.page.show || q.page.show(S.a);
+async function finish(status, reason) {
+  if (S.done) return;
+  const btn = $("next-btn"); if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
+  const rec = buildRecord(status, reason);
+  let res = {};
+  if (server) {
+    rec.rid = server.rid || "";
+    try {
+      const r = await fetch(server.api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rec) });
+      if (!r.ok && r.status !== 409) throw new Error(String(r.status));
+      res = await r.json().catch(() => ({}));
+    } catch (e) {
+      if (btn) { btn.disabled = false; btn.textContent = "Try again"; }
+      const e2 = $("err"); if (e2) e2.textContent = "Your answers couldn't be saved. Check your connection and try again.";
+      return;
+    }
+  } else console.log("Preview record (not saved):", rec);
+  S.done = true;
+  showEnd(res.status || status, res.redirect || "");
+}
+function showEnd(status, redirect) {
+  const [h, p] = MSG[status] || MSG.terminated;
+  $("survey").replaceChildren(el("div", { class: "endmark" }), el("h1", { text: h }), el("p", { class: "lead", text: p }));
+  if (SHOW_REASON && S.termQ && status === "terminated") $("survey").append(reasonBox(S.termQ));
+  window.scrollTo({ top: 0 });
+  if (redirect) setTimeout(() => { location.href = redirect; }, $("term-reason") ? 8000 : 2000);
+}
+
+$("eyebrow").textContent = UI.eyebrow; $("brandname").textContent = UI.name;
+if (!server) { $("banner").textContent = UI.preview; $("banner").hidden = false; }
+if (server && server.closed) showEnd("overquota", server.redirect || "");
+else renderIntro();
+})();
+</script>

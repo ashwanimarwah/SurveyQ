@@ -311,3 +311,22 @@ Runs on the main SurveyQ service next to HTI via `ALSO_SURVEYS=hvac` (adds surve
   Scales are coded 5 = most positive … 1. A1b and C6 are piped from A1 and C5 (top-2 box).
 - **Flags:** speeder < 240 s, straight-lining A5/C5/D1, failed D1 attention row.
 - **Settings:** `HVAC_QUOTA`, `HVAC_REDIRECT_COMPLETE|TERMINATE|OVERQUOTA|QUALITY` ({rid}), `HVAC_REQUIRE_RID=1`, `HVAC_SHOW_REASON=0`.
+
+---
+
+# WHMV contractor survey (`/whmv`)
+Programmed from *SURVEY-WHMV-v2.3-12.21.26.docx*. US residential HVAC contractors, n=200 (`WHMV_QUOTA`), ~10 min, any device.
+Runs on the main SurveyQ service, switched on with `WHMV_ENABLED=1`.
+
+- Panel link: `https://<domain>/whmv?rid={panel_id}` · dashboard: `/admin/whmv` · data: **Download whmv_responses.csv**
+- **Terminates:** Sc1 not residential, Sc2 mostly new builds, Sc4 almost never recommends.
+- **Quota:** 50 per climate type, coded from D1a with the questionnaire's map (`d1b`); checked after Sc5 and at submission.
+  Override with `WHMV_CAP_CLIMATE_1` … `_4`.
+- **Routing:** `hsegment` 1 = Seller (C3 1-3), 2 = Non-seller (C3 4-5). S6 if C3=1, S8 if C3=3, Co4a-b if C3=2-5, S11b if S11a=1-8.
+  S9b / N3b are asked of everyone in the segment (the questionnaire has no filter).
+- **Ranking (S9d / N3d):** codes carry the source list (`a6`, `b11`, `c21`) because code 11 is used in both the a- and b-lists.
+  `a6` is replaced by the specific b-items when any are picked. One barrier → rank 1 automatically; none → `98`; `_auto`=1 in both cases.
+- **Hot spots (Co1-Co3):** the concept is live text with 18 elements. `co1` = elements marked (98 = None), `co1_e1..e18` = marks per element,
+  `co1_spots` = element, word and position in % of the concept box.
+- **Flags:** speeder (< 200 s), low-quality or repeated open ends.
+- **Settings:** `WHMV_REDIRECT_COMPLETE|TERMINATE|OVERQUOTA|QUALITY` ({rid}), `WHMV_REQUIRE_RID=1`, `WHMV_SHOW_REASON=0`.
